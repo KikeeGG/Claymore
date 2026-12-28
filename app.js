@@ -1,7 +1,7 @@
 "use strict";
 
-/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring, dónde se consiguen,
-   qué le va bien a cada build y el vial de médika milagrosa.
+/* Claymore · armas, armaduras, hechizos, talismanes y lágrimas de Elden Ring, dónde se consiguen
+   y qué le va bien a cada build.
    Los .json juntan datos del juego, de la wiki y los textos oficiales (ver herramientas/). */
 
 const DANOS = { 0: "Físico", 1: "Magia", 2: "Fuego", 3: "Rayo", 4: "Sagrado" };
@@ -16,19 +16,16 @@ const SECCIONES = {
     armas: { nombre: "Armas", buscar: "Arma o escudo..." },
     armaduras: { nombre: "Armaduras", buscar: "Pieza de armadura...", categorias: ["Cabeza", "Pecho", "Brazos", "Piernas"] },
     hechizos: { nombre: "Hechizos", buscar: "Hechizo o encantamiento...", categorias: ["Hechicería", "Encantamiento"] },
-    talismanes: { nombre: "Talismanes", buscar: "Talismán...", categorias: [] }
+    talismanes: { nombre: "Talismanes", buscar: "Talismán...", categorias: [] },
+    lagrimas: { nombre: "Lágrimas", buscar: "Lágrima del vial...", categorias: ["Vida y PC", "Atributos", "Ataque", "Defensa", "Otras"] }
 };
 
 /* Lo que no sale en las pestañas pero también tiene ficha */
-const APARTE = { lagrimas: {}, afiladores: {} };
+const APARTE = { afiladores: {} };
 const GRUPOS = { ...SECCIONES, ...APARTE };
 
-/* Las tres partes de la barra de abajo */
-const ZONAS = {
-    objetos: ["Objetos", "M20 4h-4.500L6 13.500 10.500 18 20 8.500ZM4.500 12l7.500 7.500M8 16l-4.500 4.500"],
-    builds: ["Builds", "M12 2.500 21.500 12 12 21.500 2.500 12ZM12 8l4 4-4 4-4-4Z"],
-    vial: ["Vial", "M9.500 3h5M10.500 3v6l-4.700 7.200A3 3 0 0 0 8.300 21h7.400a3 3 0 0 0 2.500-4.800L13.500 9V3M7.500 15h9"]
-};
+/* Las dos partes de la barra de abajo */
+const ZONAS = { objetos: ["Objetos", "barra-objetos.png"], builds: ["Builds", "barra-builds.png"] };
 
 const $ = id => document.getElementById(id);
 let curvas = {};
@@ -36,8 +33,7 @@ let actual = "armas";
 let zona = "objetos";
 let builds = null;
 let elegida = "sangrado"; // la build que se está mirando
-let frasco = null; // el vial, sin lágrimas
-const vistas = {}; // pantallas de builds y vial ya montadas
+const vistas = {}; // pantallas de builds ya montadas
 const posiciones = {}; // y por dónde iba cada una
 
 /* "Rivers of Blood" y "rivers-of blood" deben ser lo mismo */
@@ -612,35 +608,27 @@ const PINTAR = {
     lagrimas: fichaLagrima, afiladores: fichaAfilador
 };
 
-/* ---------- Fichas del vial y de las hojas de afilar ---------- */
+/* ---------- Fichas de las lágrimas y de las hojas de afilar ---------- */
 
 const duracion = s => s === null ? "Hasta que mueres" : s === 0 ? "Al instante" : s % 60 ? `${s} segundos` : `${s / 60} minutos`;
 
 function fichaLagrima(lagrima) {
-    /* El propio vial comparte ficha, pero no se mezcla consigo mismo */
-    if (lagrima === frasco) return fichaAfilador(frasco);
+    /* El propio vial sale entre las lágrimas, pero no es una */
+    if (lagrima.herramienta) return fichaObjeto(lagrima, "Herramienta");
 
     const efecto = texto("Efecto", lagrima.cifra, `Dura: ${duracion(lagrima.dur).toLowerCase()}.`);
     if (lagrima.dlc) efecto.querySelector("p").lang = "en";
     if (lagrima.copias) efecto.append(crear("p", "nota", "En el juego hay dos: puedes mezclar las dos a la vez."));
 
-    const boton = crearBoton("ancho", "", () => {
-        ponerOQuitar(lagrima.id);
-        rotular();
-    });
-    const rotular = () => {
-        const cuantas = vial.filter(id => id === lagrima.id).length;
-        boton.textContent = sePuedeAnadir(lagrima.id)
-            ? (cuantas ? "Añadir la segunda al vial" : "Añadir a mi vial")
-            : "Quitar de mi vial";
-    };
-    rotular();
-
-    return [cabecera(lagrima, "Lágrima de cristal"), boton, efecto, ...dondeConseguirlo(lagrima), ...descripcion(lagrima)];
+    return [cabecera(lagrima, "Lágrima de cristal"), efecto, ...dondeConseguirlo(lagrima), ...descripcion(lagrima)];
 }
 
 function fichaAfilador(objeto) {
-    const piezas = [cabecera(objeto, objeto === frasco ? "Herramienta" : "Para cambiar la afinidad de las armas")];
+    return fichaObjeto(objeto, "Para cambiar la afinidad de las armas");
+}
+
+function fichaObjeto(objeto, tipo) {
+    const piezas = [cabecera(objeto, tipo)];
     if (objeto.ef) piezas.push(texto("Efecto", objeto.ef));
     return [...piezas, ...dondeConseguirlo(objeto), ...descripcion(objeto)];
 }
@@ -769,98 +757,12 @@ function mostrarBuilds(id) {
     $("zona").replaceChildren(vistas.menu, vistas[elegida]);
 }
 
-/* ---------- Vial ---------- */
-
-/* Las dos lágrimas elegidas se recuerdan en el móvil */
-let vial = [];
-try {
-    const guardado = JSON.parse(localStorage.getItem("claymore-vial"));
-    if (Array.isArray(guardado)) vial = guardado.slice(0, 2);
-} catch {}
-
-const lagrima = id => APARTE.lagrimas.fichas.find(f => f.id === id);
-const copias = id => vial.filter(otra => otra === id).length;
-
-/* Cabe otra si no está ya (o quedan ejemplares) y hay hueco; si está llena, sale la más antigua */
-const sePuedeAnadir = id => copias(id) < (lagrima(id).copias ?? 1) && (vial.length < 2 || !copias(id));
-
-function ponerOQuitar(id) {
-    if (sePuedeAnadir(id)) vial = [...vial, id].slice(-2);
-    else vial.splice(vial.lastIndexOf(id), 1);
-    guardarVial();
-}
-
-function guardarVial() {
-    try { localStorage.setItem("claymore-vial", JSON.stringify(vial)); } catch {}
-    vistas.actualizarVial?.();
-}
-
-function pintarVial() {
-    const vista = crear("div");
-    const huecos = crear("div", "mezcla");
-    const resultado = crear("div", "resultado");
-    resultado.setAttribute("aria-live", "polite");
-    const mas = []; // [botón, lágrima]
-
-    vistas.actualizarVial = () => {
-        huecos.replaceChildren(...[0, 1].map(i => {
-            const puesta = vial[i] && lagrima(vial[i]);
-            const hueco = crearBoton(puesta ? "hueco" : "hueco vacio", undefined, () => {
-                if (!puesta) return lista.scrollIntoView({ behavior: "smooth", block: "start" });
-                vial.splice(i, 1);
-                guardarVial();
-            });
-            if (puesta) {
-                hueco.append(imagen(puesta), crear("span", "", puesta.n), crear("small", "", "Tocar para quitar"));
-            } else {
-                hueco.append(crear("div", "sin-imagen", "+"), crear("span", "", "Elegir lágrima"));
-            }
-            return hueco;
-        }));
-
-        resultado.replaceChildren(...[...new Set(vial)].map(id => {
-            const l = lagrima(id);
-            const efecto = crear("div", "via");
-            const frase = crear("p", "", l.cifra);
-            if (l.dlc) frase.lang = "en";
-            efecto.append(crear("h3", "", copias(id) > 1 ? `${l.n} (las dos)` : l.n), frase,
-                crear("p", "via-donde", `Dura: ${duracion(l.dur).toLowerCase()}`));
-            return efecto;
-        }));
-        if (!vial.length) resultado.append(crear("p", "nota", "Elige dos lágrimas para ver qué hace tu mezcla. Se guarda en el móvil."));
-
-        for (const [boton, l] of mas) {
-            const anade = sePuedeAnadir(l.id);
-            boton.textContent = anade ? "+" : "✓";
-            boton.classList.toggle("puesta", copias(l.id) > 0);
-            boton.setAttribute("aria-label", `${anade ? "Añadir al vial" : "Quitar del vial"}: ${l.n}`);
-        }
-    };
-
-    const lista = crear("div", "lagrimas");
-    for (const grupo of new Set(APARTE.lagrimas.fichas.map(f => f.c))) {
-        lista.append(apartado(grupo, ...APARTE.lagrimas.fichas.filter(f => f.c === grupo).map(l => {
-            const boton = crearBoton("anadir", "+", () => ponerOQuitar(l.id));
-            mas.push([boton, l]);
-            const fila = crear("div", "con-boton");
-            fila.append(linea(l), boton);
-            return fila;
-        })));
-    }
-
-    vista.append(titular(frasco.n, "Mezcla dos lágrimas en un lugar de gracia. Se gasta de un trago y se rellena al descansar."),
-        linea(frasco, "Dónde se consigue el vial"),
-        apartado("Tu mezcla", huecos, resultado), lista);
-    vistas.actualizarVial();
-    return vista;
-}
-
 /* ---------- Navegación ----------
-   La dirección es #seccion, #seccion/objeto, #builds/tipo o #vial, así funciona el gesto "atrás" del móvil. */
+   La dirección es #seccion, #seccion/objeto o #builds/tipo, así funciona el gesto "atrás" del móvil. */
 
 let volviendo = false;
 let enFicha = false;
-let pantalla = ""; // la de builds o vial que se está viendo
+let pantalla = ""; // la build que se está viendo
 
 /* Guarda por dónde iba la lista antes de salir de ella */
 function guardarPosicion() {
@@ -900,13 +802,11 @@ function mostrar() {
     volviendo = false;
     const [seccion, id] = location.hash.slice(1).split("/");
     const grupo = Object.hasOwn(GRUPOS, seccion) ? GRUPOS[seccion] : undefined;
-    /* El vial tiene ficha, pero no sale entre las lágrimas */
-    const ficha = !id ? undefined : grupo?.fichas?.find(a => a.id === id)
-        ?? (seccion === "lagrimas" && frasco?.id === id ? frasco : undefined);
+    const ficha = id ? grupo?.fichas?.find(a => a.id === id) : undefined;
 
-    if (builds && (seccion === "builds" || seccion === "vial")) zona = seccion;
-    else if (ficha) zona = history.state?.zona ?? { lagrimas: "vial", afiladores: "builds" }[seccion] ?? "objetos";
-    else zona = "objetos";
+    /* Una ficha se queda en la parte desde la que se abrió */
+    const desde = history.state?.zona ?? (seccion === "afiladores" ? "builds" : "objetos");
+    zona = builds && (seccion === "builds" || (ficha && desde === "builds")) ? "builds" : "objetos";
     if (zona === "objetos") actual = Object.hasOwn(SECCIONES, seccion) ? seccion : actual;
     enFicha = Boolean(ficha);
 
@@ -941,15 +841,8 @@ function mostrar() {
         return;
     }
 
-    if (zona === "builds") {
-        mostrarBuilds(id);
-        pantalla = `builds/${elegida}`;
-    } else {
-        vistas.vial ??= pintarVial();
-        vistas.actualizarVial();
-        $("zona").replaceChildren(vistas.vial);
-        pantalla = "vial";
-    }
+    mostrarBuilds(id);
+    pantalla = `builds/${elegida}`;
     window.scrollTo(0, posiciones[pantalla] ?? 0);
 }
 
@@ -972,18 +865,13 @@ async function cargarLugares() {
     }
 }
 
-/* Builds y vial: si fallan, quedan los objetos */
+/* Si fallan, quedan los objetos */
 async function cargarBuilds() {
     try {
-        const [datos, lagrimas] = await Promise.all(["builds.json", "lagrimas.json"].map(async fichero => {
-            const respuesta = await fetch(fichero);
-            if (!respuesta.ok) throw new Error(`${fichero}: ${respuesta.status}`);
-            return respuesta.json();
-        }));
-        frasco = { ...lagrimas.vial, seccion: "lagrimas" };
-        APARTE.lagrimas.fichas = lagrimas.fichas.map(f => ({ ...f, seccion: "lagrimas" }));
+        const respuesta = await fetch("builds.json");
+        if (!respuesta.ok) throw new Error(`builds.json: ${respuesta.status}`);
+        const datos = await respuesta.json();
         APARTE.afiladores.fichas = datos.afiladores.map(f => ({ ...f, seccion: "afiladores" }));
-        vial = vial.filter(id => APARTE.lagrimas.fichas.some(f => f.id === id));
         builds = { ...datos, afinables: new Set(datos.afinables) };
     } catch (error) {
         console.error(error);
@@ -997,7 +885,11 @@ async function cargar(id) {
     if (datos.curvas) curvas = datos.curvas;
 
     /* Se puede buscar en español o en inglés */
-    const fichas = (datos.armas ?? datos.fichas)
+    const todas = datos.armas ?? datos.fichas;
+    /* El vial de médika milagrosa va como una casilla más entre sus lágrimas */
+    if (datos.vial) todas.push({ ...datos.vial, c: "Otras", herramienta: true });
+
+    const fichas = todas
         .map(a => ({ ...a, seccion: id, claves: [clave(a.n), clave(a.en || a.n)] }))
         .sort((a, b) => a.n.localeCompare(b.n, "es"));
     Object.assign(SECCIONES[id], { fichas, consulta: "", categoria: "Todas", posicion: 0 });
@@ -1018,13 +910,10 @@ async function iniciar() {
     $("barra").replaceChildren(...Object.entries(ZONAS).map(([parte, [nombre, dibujo]]) => {
         const boton = crearBoton("parte", undefined, () => irA(parte));
         boton.dataset.zona = parte;
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("aria-hidden", "true");
-        const trazo = document.createElementNS(svg.namespaceURI, "path");
-        trazo.setAttribute("d", dibujo);
-        svg.append(trazo);
-        boton.append(svg, crear("span", "", nombre));
+        const icono = crear("img");
+        icono.src = dibujo;
+        icono.alt = "";
+        boton.append(icono, crear("span", "", nombre));
         return boton;
     }));
     $("barra").hidden = !builds;

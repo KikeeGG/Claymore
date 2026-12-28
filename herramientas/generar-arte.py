@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Genera el logo, los iconos y las pantallas de carga de iPhone a partir de herramientas/arte/.
+"""Genera el logo, los iconos (de la app y de la barra de abajo) y las pantallas de carga de iPhone a partir de herramientas/arte/.
 
 arte/claymore.png: icono del objeto Claymore de Dark Souls (FromSoftware / Bandai Namco),
                    tomado de github.com/SlendyMawn/DarkSoulsItemIcons
 arte/portada.jpg:  imagen de Elden Ring para la pantalla de carga
+arte/barra-arma.png, barra-armadura.png: iconos del Espadón de la luna negra y del Casco de
+                   caballero de Elden Ring (FromSoftware), tomados de https://eldenring.wiki.gg
 
 Necesita Pillow. Imprime las etiquetas <link rel="apple-touch-startup-image"> para index.html.
 """
 import pathlib
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ARTE = RAIZ / "herramientas" / "arte"
@@ -41,6 +43,19 @@ def icono(espada, lado):
     return lienzo
 
 
+def icono_barra(dibujo, brillo=1.0, lado=96):
+    """El objeto recortado y centrado en un cuadrado, para que llene el hueco de la barra."""
+    recorte = dibujo.crop(dibujo.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox())
+    recorte.thumbnail((lado, lado), Image.LANCZOS)
+    lienzo = Image.new("RGBA", (lado, lado))
+    lienzo.paste(recorte, ((lado - recorte.width) // 2, (lado - recorte.height) // 2))
+    # las hojas oscuras se pierden sobre el negro de la barra: se aclaran, sin tocar la transparencia
+    alfa = lienzo.getchannel("A")
+    lienzo = ImageEnhance.Brightness(lienzo.convert("RGB")).enhance(brillo).convert("RGBA")
+    lienzo.putalpha(alfa)
+    return lienzo
+
+
 def fundido(ancho, alto, borde):
     """Máscara que desvanece los bordes de la foto en el negro del fondo."""
     mascara = Image.new("L", (ancho, alto), 0)
@@ -54,6 +69,9 @@ def main():
         icono(espada, lado).save(RAIZ / f"icon-{lado}.png", optimize=True)
     # La espada sola, para la cabecera de la app
     ampliar(espada.crop(espada.getbbox()), 132).save(RAIZ / "logo.png", optimize=True)
+
+    for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-armadura.png", 1.05)):
+        icono_barra(Image.open(ARTE / fichero).convert("RGBA"), brillo).save(RAIZ / f"barra-{parte}.png", optimize=True)
 
     foto = Image.open(ARTE / "portada.jpg").convert("RGB")
     centro = 367  # el asta del emblema

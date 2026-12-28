@@ -15,14 +15,13 @@ lugar, lo marca en el mapa con un icono según el tipo de sitio: cueva, catacumb
 La marca señala el lugar, no el punto exacto del objeto; si solo se sabe la región, se dibuja una zona aproximada.
 El mapa no cubre las zonas del DLC.
 
-La barra de abajo separa la app en tres partes:
+La barra de abajo separa la app en dos partes:
 
-- **Objetos**: las cuatro pestañas de armas, armaduras, hechizos y talismanes.
+- **Objetos**: las pestañas de armas, armaduras, hechizos, talismanes y lágrimas del vial de médika milagrosa (con el
+  propio vial). Las lágrimas del DLC van en inglés y sin mapa.
 - **Builds**: sangrado, sagrado, congelación, podredumbre, veneno, locura, sueño, muerte, fuego, rayo y magia. Cada una
   reúne las armas y escudos que ya lo hacen, las que admiten la afinidad (y dónde está su hoja de afilar), y las
   armaduras, talismanes, hechizos y lágrimas que la potencian. Lo que solo protege de ese daño no se incluye.
-- **Vial**: las lágrimas del vial de médika milagrosa, dónde está cada una y dos huecos para probar la mezcla, que se
-  queda guardada en el móvil. Las del DLC van en inglés y sin mapa.
 
 ## Archivos
 
