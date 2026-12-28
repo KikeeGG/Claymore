@@ -12,8 +12,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ARTE = RAIZ / "herramientas" / "arte"
-NOCHE = (14, 13, 10)  # --noche
 ORO = (201, 164, 92)
+FONDO_ICONO = (7, 6, 5)
 EJE = 89  # centro de la espada dentro del dibujo (la sombra del suelo la descentra)
 
 # (ancho, alto) en px CSS, factor de píxeles
@@ -30,10 +30,10 @@ def ampliar(imagen, alto):
 
 
 def icono(espada, lado):
-    lienzo = Image.new("RGB", (lado, lado), NOCHE)
+    lienzo = Image.new("RGB", (lado, lado), FONDO_ICONO)
     # resplandor dorado detrás de la hoja, para que la empuñadura oscura no se pierda
     halo = Image.new("L", (lado, lado), 0)
-    ImageDraw.Draw(halo).ellipse((lado * 0.2, lado * 0.12, lado * 0.8, lado * 0.82), fill=95)
+    ImageDraw.Draw(halo).ellipse((lado * 0.2, lado * 0.12, lado * 0.8, lado * 0.82), fill=42)
     lienzo.paste(ORO, (0, 0), halo.filter(ImageFilter.GaussianBlur(lado * 0.13)))
     grande = ampliar(espada, round(lado * 0.84))
     escala = grande.height / espada.height
