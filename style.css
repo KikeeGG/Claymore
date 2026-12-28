@@ -46,7 +46,7 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 /* ---------- Cabecera, pestañas y buscador ---------- */
 
 .cabecera { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; margin-bottom: 6px; }
-.marca { font-size: 25px; letter-spacing: 0.28em; margin-right: -0.28em; color: var(--oro); }
+.marca { font-weight: 600; font-size: 25px; letter-spacing: 0.28em; margin-right: -0.28em; color: var(--oro); }
 .atras { position: absolute; left: -10px; width: 44px; height: 44px; font-size: 34px; line-height: 1; color: var(--oro); }
 
 .pestanas { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-bottom: 1px solid var(--linea); margin-bottom: 14px; }
