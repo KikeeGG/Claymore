@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#171410">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Claymore">
+    <title>Claymore</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="fondo" id="fondo"></div>
+
+    <main class="app">
+        <header class="cabecera">
+            <button type="button" class="atras" id="atras" aria-label="Volver a la lista" hidden>‹</button>
+            <p class="marca">CLAYMORE</p>
+        </header>
+
+        <form class="buscador tarjeta" id="formulario" autocomplete="off">
+            <input id="buscador" type="search" placeholder="Nombre del arma..." enterkeyhint="search"
+                   autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Buscar arma">
+        </form>
+
+        <p class="estado" id="estado">Cargando...</p>
+
+        <section id="listado">
+            <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
+            <p class="contador" id="contador"></p>
+            <div class="rejilla" id="rejilla"></div>
+        </section>
+
+        <article id="ficha" hidden></article>
+
+        <footer>Para mi papá, de <strong>Kike</strong></footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

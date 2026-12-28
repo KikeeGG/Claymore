@@ -1,0 +1,74 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --oro: #d9b86c;
+    --texto: #f4efe4;
+    --suave: rgba(244, 239, 228, 0.7);
+    --cristal: rgba(255, 244, 220, 0.08);
+    --borde: rgba(217, 184, 108, 0.24);
+}
+[hidden] { display: none !important; }
+body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0, #3a2f1c, #171410 60%) fixed #171410;
+    -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fondo {
+    position: fixed; inset: -10%; z-index: -1;
+    background: center / contain no-repeat;
+    opacity: 0.16; filter: blur(30px);
+}
+.app {
+    width: min(100%, 560px); margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+}
+.cabecera { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; margin-bottom: 14px; }
+.marca { font-family: Georgia, serif; font-size: 25px; letter-spacing: 5px; color: var(--oro); }
+.atras {
+    position: absolute; left: 0; width: 44px; height: 44px;
+    border: 1px solid var(--borde); border-radius: 14px; background: var(--cristal); font-size: 28px;
+}
+.tarjeta {
+    border: 1px solid var(--borde); border-radius: 18px; background: var(--cristal);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.buscador { padding: 4px 14px; margin-bottom: 12px; }
+.buscador:focus-within { border-color: var(--oro); }
+.buscador input { width: 100%; min-height: 44px; border: 0; outline: 0; background: transparent; font-size: 16px; }
+.estado { text-align: center; color: var(--suave); padding: 20px 0; }
+.categorias { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.categoria {
+    flex: none; min-height: 40px; padding: 0 14px; font-size: 13px;
+    border: 1px solid var(--borde); border-radius: 20px; background: var(--cristal);
+}
+.categoria.activa { color: #1c170e; background: var(--oro); font-weight: 700; }
+.contador { font-size: 12px; color: var(--suave); margin: 4px 2px 10px; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.arma {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px;
+    content-visibility: auto; contain-intrinsic-size: auto 140px;
+}
+.arma img, .arma .sin-imagen { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.arma span { font-size: 12px; line-height: 1.25; text-align: center; }
+.sin-imagen { display: grid; place-items: center; font-size: 34px; color: var(--borde); }
+.hero { padding: 16px; text-align: center; }
+.hero img, .hero .sin-imagen { width: min(260px, 80%); aspect-ratio: 1; margin: 0 auto; object-fit: contain; }
+.hero h1 { font-family: Georgia, serif; font-weight: 500; font-size: 26px; margin-top: 6px; }
+.etiquetas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.etiqueta { padding: 4px 11px; border: 1px solid var(--borde); border-radius: 20px; font-size: 12px; color: var(--suave); }
+.bloque { margin-top: 12px; padding: 16px; }
+.bloque h2 { font-size: 12px; letter-spacing: 1.5px; color: var(--oro); margin-bottom: 10px; }
+.mejora { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.mejora button { min-height: 44px; border: 1px solid var(--borde); border-radius: 14px; background: var(--cristal); }
+.mejora button.activa { color: #1c170e; background: var(--oro); font-weight: 700; }
+.valores { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.valor { padding: 9px 4px; border-radius: 12px; background: var(--cristal); text-align: center; }
+.valor strong { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.valor small { font-size: 11px; color: var(--suave); }
+.descripcion { line-height: 1.5; color: var(--suave); font-size: 14px; }
+.nota { margin-top: 8px; font-size: 12px; color: var(--suave); }
+footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--suave); }
