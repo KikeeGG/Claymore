@@ -2,8 +2,9 @@
 
 /* Archivos de la app: red primero y, si no hay red, caché. Imágenes ya vistas: caché primero. */
 
-const ESTATICO = "claymore-estatico-v1";
-const IMAGENES = "claymore-imagenes-v1";
+const ESTATICO = "claymore-estatico-v2";
+const IMAGENES = "claymore-imagenes-v2";
+const MAX_IMAGENES = 120; // pocas: el navegador reserva mucho espacio por cada imagen de otra web
 const ARCHIVOS = ["./", "index.html", "style.css", "app.js", "datos.json", "manifest.json",
     "icon-180.png", "icon-192.png", "icon-512.png"];
 
@@ -35,11 +36,16 @@ async function redPrimero(peticion) {
 
 async function cachePrimero(peticion) {
     const cache = await caches.open(IMAGENES);
-    const guardada = await cache.match(peticion.url);
+    const guardada = await cache.match(peticion);
     if (guardada) return guardada;
 
-    const respuesta = await fetch(peticion.url, { mode: "cors", credentials: "omit" });
-    if (respuesta.ok) await cache.put(peticion.url, respuesta.clone()).catch(() => {});
+    const respuesta = await fetch(peticion);
+    /* La wiki no permite CORS: la respuesta llega "opaca" y no se puede leer su estado */
+    if (respuesta.ok || respuesta.type === "opaque") {
+        await cache.put(peticion, respuesta.clone()).catch(() => {});
+        const claves = await cache.keys();
+        await Promise.all(claves.slice(0, Math.max(0, claves.length - MAX_IMAGENES)).map(c => cache.delete(c)));
+    }
     return respuesta;
 }
 
@@ -51,7 +57,7 @@ self.addEventListener("fetch", event => {
 
     if (url.origin === self.location.origin) {
         event.respondWith(redPrimero(peticion));
-    } else if (url.hostname === "eldenring.fanapis.com") {
+    } else if (url.hostname === "eldenring.wiki.gg") {
         event.respondWith(cachePrimero(peticion));
     }
 });
