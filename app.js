@@ -192,7 +192,7 @@ function descripcion(ficha) {
    Las posiciones se miden en unidades del mapa original (9645 x 9119). */
 
 const MAPA = { ancho: 9645, alto: 9119, trozo: 1024 };
-const ZOOMS = [0.1, 0.22, 0.45]; // px por unidad; el nivel 0 es el mapa entero
+const ZOOMS = [0.1, 0.22, 0.45]; // pasos de + y − (px por unidad), además del mapa entero
 const RADIO_ZONA = 420; // círculo de las posiciones aproximadas
 const CAPAS = { superficie: "Superficie", subsuelo: "Subsuelo" };
 
@@ -227,7 +227,8 @@ function icono(tipo) {
 
 const porcentaje = (valor, total) => `${valor / total * 100}%`;
 
-/* marcas: [{ capa, x, y, tipo, nombre, aproximada }]. Se arrastra con el dedo como cualquier zona con scroll */
+/* marcas: [{ capa, x, y, tipo, nombre, aproximada }]. Se arrastra con el dedo como cualquier zona con scroll
+   y se amplía pellizcando o con + y − */
 function crearMapa(marcas) {
     const vista = crear("div", "mapa-vista");
     const lienzo = crear("div", "mapa-lienzo");
@@ -237,12 +238,14 @@ function crearMapa(marcas) {
     vista.setAttribute("aria-label", "Mapa");
 
     let elegida = marcas[0];
-    let nivel = 2;
     let escala = 0;
     let capa = "";
     const trozos = new Set();
 
-    const escalaDe = n => n ? ZOOMS[n - 1] : Math.min(vista.clientWidth / MAPA.ancho, vista.clientHeight / MAPA.alto);
+    /* Escala en píxeles de pantalla por unidad del mapa: desde verlo entero hasta el último paso */
+    const minima = () => Math.min(vista.clientWidth / MAPA.ancho, vista.clientHeight / MAPA.alto);
+    const maxima = ZOOMS[ZOOMS.length - 1];
+    const alMinimo = () => escala <= minima() * 1.01;
 
     /* Solo se piden los trozos que se ven; con el mapa lejos basta la vista general del fondo */
     function pintarTrozos() {
@@ -293,15 +296,19 @@ function crearMapa(marcas) {
         }));
     }
 
-    /* Deja en el centro el punto (x, y) del mapa */
-    function colocar(x, y) {
-        escala = escalaDe(nivel);
+    function dimensionar(nueva) {
+        escala = Math.min(maxima, Math.max(minima(), nueva));
         lienzo.style.width = `${MAPA.ancho * escala}px`;
         lienzo.style.height = `${MAPA.alto * escala}px`;
+        menos.disabled = alMinimo();
+        mas.disabled = escala >= maxima * 0.99;
+    }
+
+    /* Deja en el centro el punto (x, y) del mapa */
+    function colocar(x, y, nueva = escala) {
+        dimensionar(nueva);
         vista.scrollLeft = x * escala - vista.clientWidth / 2;
         vista.scrollTop = y * escala - vista.clientHeight / 2;
-        menos.disabled = nivel === 0;
-        mas.disabled = nivel === ZOOMS.length;
         pintarTrozos();
     }
 
@@ -311,16 +318,16 @@ function crearMapa(marcas) {
         const ancho = vista.clientWidth / escala, alto = vista.clientHeight / escala;
         const aLaVista = elegida.capa === capa && elegida.x >= izquierda && elegida.x <= izquierda + ancho
             && elegida.y >= arriba && elegida.y <= arriba + alto;
-        const centro = !nivel || aLaVista ? [elegida.x, elegida.y] : [izquierda + ancho / 2, arriba + alto / 2];
-        nivel = Math.min(ZOOMS.length, Math.max(0, nivel + paso));
-        colocar(...centro);
+        const centro = alMinimo() || aLaVista ? [elegida.x, elegida.y] : [izquierda + ancho / 2, arriba + alto / 2];
+        const pasos = [minima(), ...ZOOMS];
+        const destino = paso > 0 ? pasos.find(n => n > escala * 1.01) : pasos.reverse().find(n => n < escala * 0.99);
+        colocar(...centro, destino ?? escala);
     }
 
     function elegir(marca) {
         elegida = marca;
-        if (!nivel) nivel = 2;
         pintarCapa();
-        colocar(marca.x, marca.y);
+        colocar(marca.x, marca.y, !escala || alMinimo() ? ZOOMS[1] : escala);
         for (const m of marcas) {
             m.boton.classList.toggle("activa", m === marca);
             m.boton.setAttribute("aria-pressed", m === marca);
@@ -361,6 +368,33 @@ function crearMapa(marcas) {
         vista.scrollTop = agarre.y - e.clientY;
     });
     for (const fin of ["pointerup", "pointercancel"]) vista.addEventListener(fin, () => { agarre = null; });
+
+    /* Pellizco: el punto del mapa que queda entre los dos dedos los sigue mientras se separan o juntan */
+    let pellizco = null;
+    const dosDedos = ({ touches: [a, b] }) => ({
+        separacion: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2
+    });
+    vista.addEventListener("touchstart", e => {
+        if (e.touches.length !== 2) return;
+        const { separacion, x, y } = dosDedos(e);
+        const marco = lienzo.getBoundingClientRect();
+        pellizco = { separacion, escala, x: (x - marco.left) / escala, y: (y - marco.top) / escala };
+    }, { passive: true });
+    vista.addEventListener("touchmove", e => {
+        if (!pellizco || e.touches.length !== 2) return;
+        e.preventDefault();
+        const { separacion, x, y } = dosDedos(e);
+        const marco = vista.getBoundingClientRect();
+        dimensionar(pellizco.escala * separacion / pellizco.separacion);
+        vista.scrollLeft = pellizco.x * escala - (x - marco.left - vista.clientLeft);
+        vista.scrollTop = pellizco.y * escala - (y - marco.top - vista.clientTop);
+        pintarTrozos();
+    }, { passive: false });
+    for (const fin of ["touchend", "touchcancel"]) {
+        vista.addEventListener(fin, e => { if (e.touches.length < 2) pellizco = null; });
+    }
 
     /* El tamaño no se sabe hasta que el mapa está en la página (y cambia al girar el móvil) */
     let ancho = 0;
@@ -696,3 +730,6 @@ async function iniciar() {
 }
 
 iniciar();
+
+/* El iPhone no hace caso de "user-scalable=no": el pellizco sobre la página se anula aquí */
+document.addEventListener("gesturestart", e => e.preventDefault());

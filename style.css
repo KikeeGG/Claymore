@@ -15,7 +15,8 @@
     --hondo: rgba(0, 0, 0, 0.38);
 }
 [hidden] { display: none !important; }
-html { background: var(--noche); }
+/* La página no se amplía con los dedos (solo el mapa, que lo hace app.js) */
+html { background: var(--noche); touch-action: pan-x pan-y; }
 body {
     min-height: 100dvh;
     overflow-x: hidden;
@@ -46,7 +47,8 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 /* ---------- Cabecera, pestañas y buscador ---------- */
 
 .cabecera { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; margin-bottom: 6px; }
-.marca { font-weight: 600; font-size: 25px; letter-spacing: 0.28em; margin-right: -0.28em; color: var(--oro); }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 25px; letter-spacing: 0.28em; margin-right: -0.28em; color: var(--oro); }
+.marca img { flex: none; height: 52px; width: auto; }
 .atras { position: absolute; left: -10px; width: 44px; height: 44px; font-size: 34px; line-height: 1; color: var(--oro); }
 
 .pestanas { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-bottom: 1px solid var(--linea); margin-bottom: 14px; }
