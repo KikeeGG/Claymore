@@ -71,7 +71,7 @@ function coincidencias(seccion, consulta, categoria = "Todas") {
 /* Cada tarjeta se crea una sola vez: así escribir en el buscador no recarga las imágenes */
 function tarjeta(seccion, ficha) {
     if (!ficha.tarjeta) {
-        ficha.tarjeta = crearBoton("objeto tarjeta", undefined, () => abrir(seccion, ficha));
+        ficha.tarjeta = crearBoton("objeto", undefined, () => abrir(seccion, ficha));
         ficha.tarjeta.append(imagen(ficha, true), crear("span", "", ficha.n));
     }
     return ficha.tarjeta;
@@ -118,20 +118,46 @@ function pintarCategorias() {
 
 /* ---------- Piezas de una ficha ---------- */
 
-function bloque(titulo, pares, nota) {
-    const seccion = crear("section", "bloque tarjeta");
-    const rejilla = crear("div", "valores");
-
-    for (const [nombre, valor] of pares) {
-        const celda = crear("div", "valor");
-        celda.append(crear("strong", "", valor), crear("small", "", nombre));
-        rejilla.append(celda);
-    }
-
-    /* Hay armas que no escalan o no piden ningún atributo */
-    seccion.append(crear("h2", "", titulo), pares.length ? rejilla : crear("p", "descripcion", "Ninguno"));
-    if (nota) seccion.append(crear("p", "nota", nota));
+function apartado(titulo, ...contenido) {
+    const seccion = crear("section", "bloque");
+    seccion.append(crear("h2", "", titulo), ...contenido);
     return seccion;
+}
+
+/* Lista de filas "nombre ........ valor" */
+function filas(pares, clase = "") {
+    const lista = crear("dl", `filas ${clase}`);
+    for (const [nombre, valor] of pares) {
+        const fila = crear("div", "fila");
+        fila.append(crear("dt", "", nombre), crear("dd", "", valor));
+        lista.append(fila);
+    }
+    return lista;
+}
+
+/* columnas: [{ titulo, clase, valores }]. Las filas sin ningún valor se ven atenuadas */
+function tabla(nombres, claves, columnas) {
+    const elemento = crear("table", "tabla");
+    const titulos = crear("tr");
+    titulos.append(crear("td"), ...columnas.map(c => {
+        const th = crear("th", "", c.titulo);
+        th.scope = "col";
+        return th;
+    }));
+    const cabeza = crear("thead");
+    cabeza.append(titulos);
+
+    const cuerpo = crear("tbody");
+    for (const k of claves) {
+        const fila = crear("tr");
+        const nombre = crear("th", "", nombres[k]);
+        nombre.scope = "row";
+        fila.append(nombre, ...columnas.map(c => crear("td", c.clase, c.valores[k] || "–")));
+        fila.classList.toggle("vacia", !columnas.some(c => c.valores[k]));
+        cuerpo.append(fila);
+    }
+    elemento.append(cabeza, cuerpo);
+    return elemento;
 }
 
 /* Pares [nombre, valor] en el orden de "nombres", solo de los datos que existen y no son cero */
@@ -142,27 +168,22 @@ function nombrar(valores, nombres, conCeros = false) {
 }
 
 function texto(titulo, contenido, nota) {
-    const seccion = crear("section", "bloque tarjeta");
-    seccion.append(crear("h2", "", titulo), crear("p", "descripcion", contenido));
+    const seccion = apartado(titulo, crear("p", "descripcion", contenido));
     if (nota) seccion.append(crear("p", "nota", nota));
     return seccion;
 }
 
-function cabecera(ficha, etiquetas) {
-    const hero = crear("section", "hero tarjeta");
-    const chips = crear("div", "etiquetas");
-    if (ficha.dlc) etiquetas.push("DLC");
-    chips.append(...etiquetas.map(t => crear("span", "etiqueta", t)));
-
+function cabecera(ficha, tipo) {
+    const hero = crear("section", "hero");
     hero.append(imagen(ficha), crear("h1", "", ficha.n));
     if (ficha.en && ficha.en !== ficha.n) hero.append(crear("p", "original", ficha.en));
-    hero.append(chips);
+    hero.append(crear("div", "filo"), crear("p", "tipo", ficha.dlc ? `${tipo} (contenido del DLC)` : tipo));
     return hero;
 }
 
 function descripcion(ficha) {
     return ficha.txt
-        ? [texto("DESCRIPCIÓN", ficha.txt, ficha.es ? "" : "Sin texto oficial en español: se muestra en inglés.")]
+        ? [texto("Descripción", ficha.txt, ficha.es ? "" : "Sin texto oficial en español: se muestra en inglés.")]
         : [];
 }
 
@@ -184,16 +205,16 @@ function poderHechizo(arma, { curva, esc }) {
 }
 
 function bloqueHechizo(arma, hechizo) {
-    const seccion = crear("section", "bloque tarjeta");
-    const resultado = crear("strong", "poder");
-    const campos = crear("div", "valores");
+    const lista = filas([["Poder de hechizo", ""]]);
+    const resultado = lista.querySelector("dd");
+    lista.firstChild.classList.add("total");
     const actualizar = () => { resultado.textContent = poderHechizo(arma, hechizo); };
 
     for (const a of Object.keys(hechizo.esc)) {
         atributos[a] ??= Math.max(arma.r[a] || 0, 40);
-        const etiqueta = crear("label", "valor");
+        const fila = crear("div", "fila");
         const campo = crear("input");
-        Object.assign(campo, { type: "number", inputMode: "numeric", min: 1, max: 99, value: atributos[a] });
+        Object.assign(campo, { type: "number", inputMode: "numeric", min: 1, max: 99, value: atributos[a], id: `tu-${a}` });
         campo.oninput = () => {
             const valor = Math.trunc(Number(campo.value));
             if (valor < 1 || valor > 99) return;
@@ -203,34 +224,60 @@ function bloqueHechizo(arma, hechizo) {
         };
         /* Si se deja vacío o fuera de rango, vuelve el último valor válido */
         campo.onblur = () => { campo.value = atributos[a]; };
-        etiqueta.append(campo, crear("small", "", `Tu ${ATRIBUTOS[a]}`));
-        campos.append(etiqueta);
+        const etiqueta = crear("label", "", `Tu ${ATRIBUTOS[a]}`);
+        etiqueta.htmlFor = campo.id;
+        fila.append(etiqueta, campo);
+        lista.append(fila);
     }
 
     actualizar();
-    seccion.append(crear("h2", "", "PODER DE HECHIZO"), resultado, campos);
-    return seccion;
+    return apartado("Con tus atributos", lista);
 }
 
 /* ---------- Fichas ---------- */
 
+/* Lo primero que hay que saber: qué pide el arma y con qué escala */
+function requisitosArma(arma, datos) {
+    const seccion = apartado("Requisitos y escalado", tabla(ATRIBUTOS, Object.keys(ATRIBUTOS), [
+        { titulo: "Necesario", clase: "", valores: arma.r },
+        { titulo: "Escalado", clase: "escala", valores: datos.s }
+    ]));
+    if (!nombrar(arma.r, ATRIBUTOS).length) seccion.append(crear("p", "nota", "No necesita ningún atributo."));
+    if (!nombrar(datos.s, ATRIBUTOS).length) seccion.append(crear("p", "nota", "No escala con ningún atributo."));
+    return seccion;
+}
+
+/* Ataque y bloqueo en una sola tabla, como en el menú del juego */
+function combate(arma, datos, escudo) {
+    const columnas = [{ titulo: "Ataque", clase: "", valores: datos.d }];
+    if (arma.bloqueo) columnas.push({ titulo: "Bloqueo", clase: "", valores: arma.bloqueo });
+    /* En los escudos importa más lo que paran */
+    if (escudo) columnas.reverse();
+    const tipos = Object.keys(DANOS).filter(k => columnas.some(c => c.valores[k]));
+
+    const resto = [];
+    if (arma.aguante !== undefined) resto.push(["Estabilidad", arma.aguante]);
+    if (arma.crit && !escudo) resto.push(["Crítico", arma.crit]);
+    if (arma.peso !== undefined) resto.push(["Peso", arma.peso]);
+
+    const seccion = apartado(escudo ? "Defensa y ataque" : "Ataque y defensa", tabla(DANOS, tipos, columnas), filas(resto));
+    if (arma.bloqueo && datos === arma.tope) seccion.append(crear("p", "nota", "El bloqueo es el del arma sin mejorar."));
+    return seccion;
+}
+
 function fichaArma(arma) {
     const escudo = arma.c.toLowerCase().includes("escudo");
-    const etiquetas = [arma.c];
-    if (arma.peso !== undefined) etiquetas.push(`Peso ${arma.peso}`);
-    if (arma.crit && !escudo) etiquetas.push(`Crítico ${arma.crit}`);
-
     const mejora = crear("div", "mejora");
     const variable = crear("div");
     const botones = [["Sin mejorar", "base"], [`Mejorada +${arma.max}`, "tope"]].map(([nombre, nivel]) => {
         const boton = crearBoton("", nombre, () => {
             botones.forEach(b => b.classList.toggle("activa", b === boton));
             const datos = arma[nivel];
-            const bloques = [bloque("DAÑO BASE", nombrar(datos.d, DANOS))];
-            if (datos.h) bloques.unshift(bloqueHechizo(arma, datos.h));
+            const bloques = [requisitosArma(arma, datos)];
+            if (datos.h) bloques.push(bloqueHechizo(arma, datos.h));
+            bloques.push(combate(arma, datos, escudo));
             const estados = nombrar(datos.e, ESTADOS);
-            if (estados.length) bloques.push(bloque("EFECTOS", estados));
-            bloques.push(bloque("ESCALADO DE ATRIBUTOS", nombrar(datos.s, ATRIBUTOS)));
+            if (estados.length) bloques.push(apartado("Efectos pasivos", filas(estados)));
             variable.replaceChildren(...bloques);
         });
         return boton;
@@ -238,47 +285,38 @@ function fichaArma(arma) {
     mejora.append(...botones);
     botones[0].click();
 
-    const piezas = [cabecera(arma, etiquetas), mejora, variable, bloque("ATRIBUTOS NECESARIOS", nombrar(arma.r, ATRIBUTOS))];
-
-    if (arma.bloqueo) {
-        const pares = nombrar(arma.bloqueo, DANOS, true);
-        if (arma.aguante !== undefined) pares.push(["Estabilidad", arma.aguante]);
-        /* En los escudos es lo primero que se quiere ver */
-        piezas.splice(escudo ? 1 : 3, 0, bloque("AL BLOQUEAR (SIN MEJORAR)", pares));
-    }
-    return [...piezas, ...descripcion(arma)];
+    return [cabecera(arma, arma.c), mejora, variable, ...descripcion(arma)];
 }
 
 function fichaArmadura(pieza) {
-    const etiquetas = [pieza.c];
-    if (pieza.peso !== undefined) etiquetas.push(`Peso ${pieza.peso}`);
-
     const resistencias = nombrar(pieza.res, RESISTENCIAS, true);
     if (pieza.eq !== undefined) resistencias.push(["Aplomo", pieza.eq]);
+    if (pieza.peso !== undefined) resistencias.push(["Peso", pieza.peso]);
 
-    const piezas = [cabecera(pieza, etiquetas),
-        bloque("NEGACIÓN DE DAÑOS", nombrar(pieza.neg, NEGACION, true)),
-        bloque("RESISTENCIA", resistencias)];
-    if (pieza.ef) piezas.push(texto("EFECTO", pieza.ef));
+    const piezas = [cabecera(pieza, pieza.c),
+        apartado("Negación de daños", filas(nombrar(pieza.neg, NEGACION, true), "dos columnas")),
+        apartado("Resistencia", filas(resistencias, "dos"))];
+    if (pieza.ef) piezas.push(texto("Efecto", pieza.ef));
     return [...piezas, ...descripcion(pieza)];
 }
 
 function fichaHechizo(hechizo) {
     const coste = nombrar(hechizo, { pc: "PC", ag: "Resistencia", ran: "Ranuras" }, true);
-    const requisitos = nombrar(hechizo.r, ATRIBUTOS);
     /* Algunos cuestan una cantidad al lanzar y otra al mantener: "36 (4)" */
     const doble = coste.some(([, v]) => typeof v === "string");
 
-    const piezas = [cabecera(hechizo, [hechizo.c])];
-    if (hechizo.ef) piezas.push(texto("EFECTO", hechizo.ef));
-    piezas.push(bloque("COSTE", coste, doble ? "La cifra entre paréntesis es el coste mientras se mantiene." : ""));
-    if (requisitos.length) piezas.push(bloque("ATRIBUTOS NECESARIOS", requisitos));
+    const piezas = [cabecera(hechizo, hechizo.c),
+        apartado("Requisitos", tabla(ATRIBUTOS, ["int", "fai", "arc"], [{ titulo: "Necesario", clase: "", valores: hechizo.r }])),
+        apartado("Coste", filas(coste))];
+    if (doble) piezas.at(-1).append(crear("p", "nota", "La cifra entre paréntesis es el coste mientras se mantiene."));
+    if (hechizo.ef) piezas.push(texto("Efecto", hechizo.ef));
     return [...piezas, ...descripcion(hechizo)];
 }
 
 function fichaTalisman(talisman) {
-    const piezas = [cabecera(talisman, talisman.peso === undefined ? [] : [`Peso ${talisman.peso}`])];
-    if (talisman.ef) piezas.push(texto("EFECTO", talisman.ef));
+    const piezas = [cabecera(talisman, "Talismán")];
+    if (talisman.ef) piezas.push(texto("Efecto", talisman.ef));
+    if (talisman.peso !== undefined) piezas.push(apartado("Equipo", filas([["Peso", talisman.peso]])));
     return [...piezas, ...descripcion(talisman)];
 }
 
