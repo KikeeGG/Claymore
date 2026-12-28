@@ -36,10 +36,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     border: 1px solid var(--borde); border-radius: 18px; background: var(--cristal);
     -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
+.pestanas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; }
+.pestana { min-height: 40px; border: 0; border-radius: 14px; background: none; font-size: 13px; color: var(--suave); }
+.pestana.activa { color: #1c170e; background: var(--oro); font-weight: 700; }
 .buscador { padding: 4px 14px; margin-bottom: 12px; }
 .buscador:focus-within { border-color: var(--oro); }
 .buscador input { width: 100%; min-height: 44px; border: 0; outline: 0; background: transparent; font-size: 16px; }
 .estado { text-align: center; color: var(--suave); padding: 20px 0; }
+.categorias:empty { display: none; }
 .categorias { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
 .categoria {
     flex: none; min-height: 40px; padding: 0 14px; font-size: 13px;
@@ -48,12 +52,12 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .categoria.activa { color: #1c170e; background: var(--oro); font-weight: 700; }
 .contador { font-size: 12px; color: var(--suave); margin: 4px 2px 10px; }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
-.arma {
+.objeto {
     display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px;
     content-visibility: auto; contain-intrinsic-size: auto 140px;
 }
-.arma img, .arma .sin-imagen { width: 100%; aspect-ratio: 1; object-fit: contain; }
-.arma span { font-size: 12px; line-height: 1.25; text-align: center; }
+.objeto img, .objeto .sin-imagen { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.objeto span { font-size: 12px; line-height: 1.25; text-align: center; }
 .sin-imagen { display: grid; place-items: center; font-size: 34px; color: var(--borde); }
 .hero { padding: 16px; text-align: center; }
 .hero img, .hero .sin-imagen { width: min(260px, 80%); aspect-ratio: 1; margin: 0 auto; object-fit: contain; }

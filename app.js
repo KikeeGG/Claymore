@@ -1,17 +1,26 @@
 "use strict";
 
-/* Claymore · armas de Elden Ring.
-   datos.json junta datos del juego, de la wiki y los textos oficiales (ver herramientas/). */
+/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring.
+   Los .json juntan datos del juego, de la wiki y los textos oficiales (ver herramientas/). */
 
 const DANOS = { 0: "Físico", 1: "Magia", 2: "Fuego", 3: "Rayo", 4: "Sagrado" };
 const ESTADOS = { 5: "Veneno", 6: "Podredumbre", 7: "Sangrado", 8: "Congelación", 9: "Sueño", 10: "Locura", 11: "Muerte" };
-const ATRIBUTOS = { str: "Fuerza", dex: "Destreza", int: "Intelig.", fai: "Fe", arc: "Arcano" };
+const ATRIBUTOS = { str: "Fuerza", dex: "Destreza", int: "Inteligencia", fai: "Fe", arc: "Arcano" };
+const NEGACION = { fis: "Físico", gol: "Golpe", cor: "Tajo", per: "Perforante", mag: "Magia", fue: "Fuego", ray: "Rayo", sag: "Sagrado" };
+const RESISTENCIAS = { inm: "Inmunidad", rob: "Robustez", con: "Concentración", vit: "Vitalidad" };
+const CACHE_IMAGENES = "claymore-imagenes-v2";
+
+/* categorias: orden fijo; si no se indica, alfabético. consulta/categoria/posicion recuerdan cada pestaña */
+const SECCIONES = {
+    armas: { nombre: "Armas", buscar: "Arma o escudo..." },
+    armaduras: { nombre: "Armaduras", buscar: "Pieza de armadura...", categorias: ["Cabeza", "Pecho", "Brazos", "Piernas"] },
+    hechizos: { nombre: "Hechizos", buscar: "Hechizo o encantamiento...", categorias: ["Hechicería", "Encantamiento"] },
+    talismanes: { nombre: "Talismanes", buscar: "Talismán...", categorias: [] }
+};
 
 const $ = id => document.getElementById(id);
-let armas = [];
 let curvas = {};
-let categoriaActiva = "Todas";
-let posicionLista = 0;
+let actual = "armas";
 
 /* "Rivers of Blood" y "rivers-of blood" deben ser lo mismo */
 function clave(texto) {
@@ -25,63 +34,89 @@ function crear(etiqueta, clase, texto) {
     return elemento;
 }
 
-function imagen(arma, perezosa) {
-    if (!arma.img) return crear("div", "sin-imagen", "⚔\uFE0E");
+function crearBoton(clase, texto, alPulsar) {
+    const boton = crear("button", clase, texto);
+    boton.type = "button";
+    boton.onclick = alPulsar;
+    return boton;
+}
+
+function imagen(ficha, perezosa) {
+    const hueco = () => crear("div", "sin-imagen", "◆");
+    if (!ficha.img) return hueco();
 
     const img = crear("img");
-    img.alt = arma.n;
+    img.alt = ficha.n;
     if (perezosa) img.loading = "lazy";
     img.onerror = () => {
-        img.replaceWith(crear("div", "sin-imagen", "⚔\uFE0E"));
+        img.replaceWith(hueco());
         /* La caché no puede distinguir un fallo de una imagen buena: se borra para volver a pedirla */
-        window.caches?.open("claymore-imagenes-v2").then(cache => cache.delete(arma.img)).catch(() => {});
+        window.caches?.open(CACHE_IMAGENES).then(cache => cache.delete(ficha.img)).catch(() => {});
     };
-    img.src = arma.img;
+    img.src = ficha.img;
     return img;
 }
 
 /* ---------- Lista ---------- */
 
-function filtrar() {
-    const consulta = clave($("buscador").value);
-    const lista = armas.filter(a =>
-        (categoriaActiva === "Todas" || a.c === categoriaActiva) && a.claves.some(k => k.includes(consulta)));
+function coincidencias(seccion, consulta, categoria = "Todas") {
+    const lista = SECCIONES[seccion].fichas.filter(a =>
+        (categoria === "Todas" || a.c === categoria) && a.claves.some(k => k.includes(consulta)));
 
     /* Primero las que empiezan por lo escrito */
-    return lista.sort((a, b) =>
-        b.claves.some(k => k.startsWith(consulta)) - a.claves.some(k => k.startsWith(consulta))
-        || a.n.localeCompare(b.n, "es"));
+    const empieza = a => a.claves.some(k => k.startsWith(consulta));
+    return consulta ? lista.sort((a, b) => empieza(b) - empieza(a)) : lista;
+}
+
+/* Cada tarjeta se crea una sola vez: así escribir en el buscador no recarga las imágenes */
+function tarjeta(seccion, ficha) {
+    if (!ficha.tarjeta) {
+        ficha.tarjeta = crearBoton("objeto tarjeta", undefined, () => abrir(seccion, ficha));
+        ficha.tarjeta.append(imagen(ficha, true), crear("span", "", ficha.n));
+    }
+    return ficha.tarjeta;
 }
 
 function pintarLista() {
-    const lista = filtrar();
+    const s = SECCIONES[actual];
+    const consulta = clave(s.consulta);
+    const lista = coincidencias(actual, consulta, s.categoria);
+
     $("contador").textContent = lista.length === 1 ? "1 resultado" : `${lista.length} resultados`;
-    $("rejilla").replaceChildren(...lista.map(arma => {
-        const boton = crear("button", "arma tarjeta");
-        boton.type = "button";
-        boton.append(imagen(arma, true), crear("span", "", arma.n));
-        boton.onclick = () => abrir(arma);
-        return boton;
-    }));
+    $("rejilla").replaceChildren(...lista.map(ficha => tarjeta(actual, ficha)));
+
+    /* Lo mismo en las otras pestañas, por si se busca en la que no es */
+    const otras = !consulta ? [] : Object.keys(SECCIONES)
+        .filter(id => id !== actual)
+        .map(id => [id, coincidencias(id, consulta).length])
+        .filter(([, total]) => total);
+
+    $("otras").replaceChildren(...otras.map(([id, total]) =>
+        crearBoton("categoria", `${total} en ${SECCIONES[id].nombre} →`, () => {
+            SECCIONES[id].consulta = s.consulta;
+            SECCIONES[id].categoria = "Todas";
+            SECCIONES[id].posicion = 0;
+            cambiarSeccion(id);
+        })));
 }
 
 function pintarCategorias() {
-    const nombres = ["Todas", ...[...new Set(armas.map(a => a.c))].sort((a, b) => a.localeCompare(b))];
-    $("categorias").replaceChildren(...nombres.map(nombre => {
-        const boton = crear("button", "categoria", nombre);
-        boton.type = "button";
-        boton.classList.toggle("activa", nombre === categoriaActiva);
-        boton.onclick = () => {
-            categoriaActiva = nombre;
+    const s = SECCIONES[actual];
+    const nombres = s.categorias ?? [...new Set(s.fichas.map(a => a.c))].sort((a, b) => a.localeCompare(b, "es"));
+
+    $("categorias").replaceChildren(...(nombres.length ? ["Todas", ...nombres] : []).map(nombre => {
+        const boton = crearBoton("categoria", nombre, () => {
+            s.categoria = nombre;
+            s.posicion = 0;
             for (const otro of $("categorias").children) otro.classList.toggle("activa", otro === boton);
-            mostrarLista();
             pintarLista();
-        };
+        });
+        boton.classList.toggle("activa", nombre === s.categoria);
         return boton;
     }));
 }
 
-/* ---------- Ficha ---------- */
+/* ---------- Piezas de una ficha ---------- */
 
 function bloque(titulo, pares, nota) {
     const seccion = crear("section", "bloque tarjeta");
@@ -93,16 +128,45 @@ function bloque(titulo, pares, nota) {
         rejilla.append(celda);
     }
 
-    seccion.append(crear("h2", "", titulo), rejilla);
+    /* Hay armas que no escalan o no piden ningún atributo */
+    seccion.append(crear("h2", "", titulo), pares.length ? rejilla : crear("p", "descripcion", "Ninguno"));
     if (nota) seccion.append(crear("p", "nota", nota));
     return seccion;
 }
 
-function nombrar(valores, nombres) {
-    return Object.entries(valores).filter(([, v]) => v).map(([k, v]) => [nombres[k], v]);
+/* Pares [nombre, valor] en el orden de "nombres", solo de los datos que existen y no son cero */
+function nombrar(valores, nombres, conCeros = false) {
+    return Object.entries(nombres)
+        .filter(([k]) => valores[k] !== undefined && (conCeros || valores[k]))
+        .map(([k, nombre]) => [nombre, valores[k]]);
 }
 
-/* ---------- Poder de hechizo (báculos y sellos) ---------- */
+function texto(titulo, contenido, nota) {
+    const seccion = crear("section", "bloque tarjeta");
+    seccion.append(crear("h2", "", titulo), crear("p", "descripcion", contenido));
+    if (nota) seccion.append(crear("p", "nota", nota));
+    return seccion;
+}
+
+function cabecera(ficha, etiquetas) {
+    const hero = crear("section", "hero tarjeta");
+    const chips = crear("div", "etiquetas");
+    if (ficha.dlc) etiquetas.push("DLC");
+    chips.append(...etiquetas.map(t => crear("span", "etiqueta", t)));
+
+    hero.append(imagen(ficha), crear("h1", "", ficha.n));
+    if (ficha.en && ficha.en !== ficha.n) hero.append(crear("p", "original", ficha.en));
+    hero.append(chips);
+    return hero;
+}
+
+function descripcion(ficha) {
+    return ficha.txt
+        ? [texto("DESCRIPCIÓN", ficha.txt, ficha.es ? "" : "Sin texto oficial en español: se muestra en inglés.")]
+        : [];
+}
+
+/* ---------- Armas: poder de hechizo (báculos y sellos) ---------- */
 
 /* Los atributos que escribe la persona se recuerdan en el móvil */
 let atributos = {};
@@ -137,6 +201,8 @@ function bloqueHechizo(arma, hechizo) {
             try { localStorage.setItem("claymore-atributos", JSON.stringify(atributos)); } catch {}
             actualizar();
         };
+        /* Si se deja vacío o fuera de rango, vuelve el último valor válido */
+        campo.onblur = () => { campo.value = atributos[a]; };
         etiqueta.append(campo, crear("small", "", `Tu ${ATRIBUTOS[a]}`));
         campos.append(etiqueta);
     }
@@ -146,141 +212,200 @@ function bloqueHechizo(arma, hechizo) {
     return seccion;
 }
 
-/* ---------- Bloques según la mejora ---------- */
+/* ---------- Fichas ---------- */
 
-function bloquesMejora(arma, datos) {
-    const bloques = [];
-    if (datos.h) bloques.push(bloqueHechizo(arma, datos.h));
-    bloques.push(bloque("DAÑO BASE", nombrar(datos.d, DANOS)));
-
-    const estados = nombrar(datos.e, ESTADOS);
-    if (estados.length) bloques.push(bloque("EFECTOS", estados));
-
-    bloques.push(bloque("ESCALADO", nombrar(datos.s, ATRIBUTOS)));
-    return bloques;
-}
-
-function pintarFicha(arma) {
-    const hero = crear("section", "hero tarjeta");
-    const etiquetas = crear("div", "etiquetas");
-    const textos = [arma.c];
-    if (arma.dlc) textos.push("DLC");
-    if (arma.peso !== undefined) textos.push(`Peso ${arma.peso}`);
-    if (arma.crit && !arma.c.startsWith("Escudo") && arma.c !== "Gran escudo") textos.push(`Crítico ${arma.crit}`);
-    etiquetas.append(...textos.map(t => crear("span", "etiqueta", t)));
-    hero.append(imagen(arma), crear("h1", "", arma.n));
-    if (arma.en && arma.en !== arma.n) hero.append(crear("p", "original", arma.en));
-    hero.append(etiquetas);
+function fichaArma(arma) {
+    const escudo = arma.c.toLowerCase().includes("escudo");
+    const etiquetas = [arma.c];
+    if (arma.peso !== undefined) etiquetas.push(`Peso ${arma.peso}`);
+    if (arma.crit && !escudo) etiquetas.push(`Crítico ${arma.crit}`);
 
     const mejora = crear("div", "mejora");
     const variable = crear("div");
-    const botones = [["Sin mejorar", "base"], [`Mejorada +${arma.max}`, "tope"]].map(([texto, nivel]) => {
-        const boton = crear("button", "", texto);
-        boton.type = "button";
-        boton.onclick = () => {
+    const botones = [["Sin mejorar", "base"], [`Mejorada +${arma.max}`, "tope"]].map(([nombre, nivel]) => {
+        const boton = crearBoton("", nombre, () => {
             botones.forEach(b => b.classList.toggle("activa", b === boton));
-            variable.replaceChildren(...bloquesMejora(arma, arma[nivel]));
-        };
+            const datos = arma[nivel];
+            const bloques = [bloque("DAÑO BASE", nombrar(datos.d, DANOS))];
+            if (datos.h) bloques.unshift(bloqueHechizo(arma, datos.h));
+            const estados = nombrar(datos.e, ESTADOS);
+            if (estados.length) bloques.push(bloque("EFECTOS", estados));
+            bloques.push(bloque("ESCALADO DE ATRIBUTOS", nombrar(datos.s, ATRIBUTOS)));
+            variable.replaceChildren(...bloques);
+        });
         return boton;
     });
     mejora.append(...botones);
     botones[0].click();
 
-    const piezas = [hero, mejora, variable,
-        bloque("REQUISITOS", nombrar(arma.r, ATRIBUTOS))];
+    const piezas = [cabecera(arma, etiquetas), mejora, variable, bloque("ATRIBUTOS NECESARIOS", nombrar(arma.r, ATRIBUTOS))];
 
     if (arma.bloqueo) {
-        const pares = Object.entries(arma.bloqueo).map(([k, v]) => [DANOS[k], v]);
-        if (arma.aguante !== undefined) pares.push(["Aguante", arma.aguante]);
-        const proteccion = bloque("AL BLOQUEAR (SIN MEJORAR)", pares);
+        const pares = nombrar(arma.bloqueo, DANOS, true);
+        if (arma.aguante !== undefined) pares.push(["Estabilidad", arma.aguante]);
         /* En los escudos es lo primero que se quiere ver */
-        piezas.splice(arma.c.includes("scudo") ? 1 : 3, 0, proteccion);
+        piezas.splice(escudo ? 1 : 3, 0, bloque("AL BLOQUEAR (SIN MEJORAR)", pares));
     }
-
-    if (arma.txt) {
-        const seccion = crear("section", "bloque tarjeta");
-        seccion.append(crear("h2", "", "DESCRIPCIÓN"), crear("p", "descripcion", arma.txt));
-        if (!arma.es) seccion.append(crear("p", "nota", "Sin texto oficial en español: se muestra en inglés."));
-        piezas.push(seccion);
-    }
-
-    $("ficha").replaceChildren(...piezas);
-    $("fondo").style.backgroundImage = arma.img ? `url("${arma.img}")` : "";
+    return [...piezas, ...descripcion(arma)];
 }
 
-/* ---------- Navegación: la dirección guarda el arma, así funciona el gesto "atrás" del móvil ---------- */
+function fichaArmadura(pieza) {
+    const etiquetas = [pieza.c];
+    if (pieza.peso !== undefined) etiquetas.push(`Peso ${pieza.peso}`);
 
-function abrir(arma) {
-    posicionLista = window.scrollY;
+    const resistencias = nombrar(pieza.res, RESISTENCIAS, true);
+    if (pieza.eq !== undefined) resistencias.push(["Aplomo", pieza.eq]);
+
+    const piezas = [cabecera(pieza, etiquetas),
+        bloque("NEGACIÓN DE DAÑOS", nombrar(pieza.neg, NEGACION, true)),
+        bloque("RESISTENCIA", resistencias)];
+    if (pieza.ef) piezas.push(texto("EFECTO", pieza.ef));
+    return [...piezas, ...descripcion(pieza)];
+}
+
+function fichaHechizo(hechizo) {
+    const coste = nombrar(hechizo, { pc: "PC", ag: "Resistencia", ran: "Ranuras" }, true);
+    const requisitos = nombrar(hechizo.r, ATRIBUTOS);
+    /* Algunos cuestan una cantidad al lanzar y otra al mantener: "36 (4)" */
+    const doble = coste.some(([, v]) => typeof v === "string");
+
+    const piezas = [cabecera(hechizo, [hechizo.c])];
+    if (hechizo.ef) piezas.push(texto("EFECTO", hechizo.ef));
+    piezas.push(bloque("COSTE", coste, doble ? "La cifra entre paréntesis es el coste mientras se mantiene." : ""));
+    if (requisitos.length) piezas.push(bloque("ATRIBUTOS NECESARIOS", requisitos));
+    return [...piezas, ...descripcion(hechizo)];
+}
+
+function fichaTalisman(talisman) {
+    const piezas = [cabecera(talisman, talisman.peso === undefined ? [] : [`Peso ${talisman.peso}`])];
+    if (talisman.ef) piezas.push(texto("EFECTO", talisman.ef));
+    return [...piezas, ...descripcion(talisman)];
+}
+
+const PINTAR = { armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman };
+
+/* ---------- Navegación ----------
+   La dirección es #seccion o #seccion/objeto, así funciona el gesto "atrás" del móvil. */
+
+let volviendo = false;
+let enFicha = false;
+
+/* Guarda por dónde iba la lista antes de salir de ella */
+function guardarPosicion() {
+    if (!enFicha) SECCIONES[actual].posicion = window.scrollY;
+}
+
+function abrir(seccion, ficha) {
+    guardarPosicion();
     $("buscador").blur();
-    location.hash = arma.id;
+    history.pushState({ desdeLista: true }, "", `#${seccion}/${ficha.id}`);
+    mostrar();
 }
 
-function mostrarLista() {
-    if (location.hash) {
-        history.replaceState(null, "", location.pathname + location.search);
+function volverALista() {
+    if (history.state?.desdeLista) {
+        if (!volviendo) history.back();
+        volviendo = true;
+    } else {
+        history.replaceState(null, "", `#${actual}`);
+        mostrar();
     }
-    $("ficha").hidden = true;
-    $("atras").hidden = true;
-    $("listado").hidden = false;
-    $("fondo").style.backgroundImage = "";
 }
 
-function navegar() {
-    const arma = armas.find(a => a.id === location.hash.slice(1));
+function cambiarSeccion(seccion) {
+    guardarPosicion();
+    history.replaceState(null, "", `#${seccion}`);
+    mostrar();
+}
 
-    if (!arma) {
-        mostrarLista();
-        window.scrollTo(0, posicionLista);
+/* Pinta lo que diga la dirección */
+function mostrar() {
+    volviendo = false;
+    const [seccion, id] = location.hash.slice(1).split("/");
+    actual = Object.hasOwn(SECCIONES, seccion) ? seccion : "armas";
+    const s = SECCIONES[actual];
+    const ficha = id ? s.fichas.find(a => a.id === id) : undefined;
+    enFicha = Boolean(ficha);
+
+    for (const boton of $("pestanas").children) {
+        boton.classList.toggle("activa", boton.dataset.seccion === actual);
+    }
+    $("buscador").placeholder = s.buscar;
+    $("buscador").value = s.consulta;
+    $("listado").hidden = enFicha;
+    $("ficha").hidden = !enFicha;
+    $("atras").hidden = !enFicha;
+    $("fondo").style.backgroundImage = ficha?.img ? `url("${ficha.img}")` : "";
+
+    if (ficha) {
+        $("ficha").replaceChildren(...PINTAR[actual](ficha));
+        window.scrollTo(0, 0);
         return;
     }
 
-    pintarFicha(arma);
-    $("listado").hidden = true;
-    $("ficha").hidden = false;
-    $("atras").hidden = false;
-    window.scrollTo(0, 0);
+    pintarCategorias();
+    pintarLista();
+    window.scrollTo(0, s.posicion);
 }
 
 /* ---------- Arranque ---------- */
 
+async function cargar(id) {
+    const respuesta = await fetch(`${id}.json`);
+    if (!respuesta.ok) throw new Error(`${id}: ${respuesta.status}`);
+    const datos = await respuesta.json();
+    if (datos.curvas) curvas = datos.curvas;
+
+    /* Se puede buscar en español o en inglés */
+    const fichas = (datos.armas ?? datos.fichas)
+        .map(a => ({ ...a, claves: [clave(a.n), clave(a.en || a.n)] }))
+        .sort((a, b) => a.n.localeCompare(b.n, "es"));
+    Object.assign(SECCIONES[id], { fichas, consulta: "", categoria: "Todas", posicion: 0 });
+}
+
 async function iniciar() {
     try {
-        const respuesta = await fetch("datos.json");
-        if (!respuesta.ok) throw new Error(respuesta.status);
-        const datos = await respuesta.json();
-        curvas = datos.curvas;
-        /* Se puede buscar en español o en inglés */
-        armas = datos.armas.map(a => ({ ...a, claves: [clave(a.n), clave(a.en || a.n)] }));
+        await Promise.all(Object.keys(SECCIONES).map(cargar));
     } catch (error) {
         console.error(error);
-        $("estado").textContent = "No se han podido cargar las armas. Revisa la conexión y vuelve a abrir la app.";
+        $("estado").textContent = "No se han podido cargar los datos. Revisa la conexión y vuelve a abrir la app.";
         return;
     }
 
     $("estado").hidden = true;
-    pintarCategorias();
-    pintarLista();
+    history.scrollRestoration = "manual";
+
+    $("pestanas").replaceChildren(...Object.entries(SECCIONES).map(([id, s]) => {
+        const boton = crearBoton("pestana", s.nombre, () => {
+            /* Tocar la pestaña en la que se está lleva al principio de su lista */
+            if (id === actual && !enFicha) window.scrollTo({ top: 0, behavior: "smooth" });
+            else if (id === actual) volverALista();
+            else cambiarSeccion(id);
+        });
+        boton.dataset.seccion = id;
+        return boton;
+    }));
 
     $("buscador").addEventListener("input", () => {
-        mostrarLista();
-        pintarLista();
+        const s = SECCIONES[actual];
+        s.consulta = $("buscador").value;
+        s.posicion = 0;
+        if (enFicha) volverALista();
+        else pintarLista();
     });
 
     $("formulario").addEventListener("submit", event => {
         event.preventDefault();
-        const lista = filtrar();
-        if ($("buscador").value.trim() && lista.length) abrir(lista[0]);
+        const s = SECCIONES[actual];
+        const consulta = clave(s.consulta);
+        const [primera] = consulta ? coincidencias(actual, consulta, enFicha ? "Todas" : s.categoria) : [];
+        if (primera && !enFicha) abrir(actual, primera);
         else $("buscador").blur();
     });
 
-    $("atras").addEventListener("click", () => {
-        mostrarLista();
-        window.scrollTo(0, posicionLista);
-    });
-
-    window.addEventListener("hashchange", navegar);
-    navegar();
+    $("atras").addEventListener("click", volverALista);
+    window.addEventListener("popstate", mostrar);
+    mostrar();
 
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./service-worker.js").catch(console.error);

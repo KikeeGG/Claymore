@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera datos.json juntando tres fuentes:
+"""Genera armas.json juntando tres fuentes:
 
 - Requisitos, daño, escalado y efectos (incluye el DLC):
   https://github.com/ThomasJClark/elden-ring-weapon-calculator (MIT, (c) 2022 Tom Clark)
@@ -7,12 +7,13 @@
 - Nombres y descripciones oficiales en español (solo juego base):
   https://github.com/elden-ring-data/msg
 
-Uso:  python3 herramientas/generar-datos.py
+Uso:  python3 herramientas/generar-armas.py
 """
-import json, re, unicodedata, urllib.parse, urllib.request
+import re
 
-WIKI = "https://eldenring.wiki.gg/api.php?"
-TEXTOS = "https://raw.githubusercontent.com/elden-ring-data/msg/HEAD/{}/item.msgbnd.dcx.json"
+from comun import (bajar, cambiado_despues, cargar_textos, clave, contenidos, descripcion, guardar, imagen_de, miniaturas,
+                   identificadores, parametros, wiki)
+
 JUEGO = ("https://raw.githubusercontent.com/ThomasJClark/elden-ring-weapon-calculator/"
          "master/public/regulation-vanilla-v1.17.js")
 
@@ -27,26 +28,6 @@ CATEGORIAS = {
     88: "Cuerpo a cuerpo", 89: "Frasco de perfume", 91: "Hoja arrojadiza",
     92: "Hoja de revés", 93: "Espadón ligero", 94: "Gran katana", 95: "Garra de bestia",
 }
-
-
-def bajar(url):
-    peticion = urllib.request.Request(url, headers={"User-Agent": "Claymore (proyecto personal)"})
-    with urllib.request.urlopen(peticion, timeout=90) as respuesta:
-        return json.load(respuesta)
-
-
-def clave(texto):
-    sin_tildes = unicodedata.normalize("NFD", texto.lower())
-    return re.sub(r"[^a-z0-9]", "", sin_tildes)
-
-
-def wiki(**parametros):
-    parametros.update(action="query", format="json", formatversion="2")
-    return bajar(WIKI + urllib.parse.urlencode(parametros))
-
-
-def lotes(lista, n=50):
-    return (lista[i:i + n] for i in range(0, len(lista), n))
 
 
 # ---------- Datos del juego ----------
@@ -116,22 +97,14 @@ for arma in juego["weapons"]:
         originales[arma["name"]] = arma
 
 # ---------- Textos oficiales en español ----------
-textos = {}
-for idioma in ("engus", "spaes"):
-    tablas = bajar(TEXTOS.format(idioma))
-    textos[idioma] = {k.split("\\")[-1]: v for k, v in tablas.items()}
-identificador = {clave(v): i for i, v in textos["engus"]["WeaponName.fmg"].items() if v}
+textos = cargar_textos()
+identificador = identificadores(textos, "WeaponName")
 
 # ---------- Wiki: páginas e iconos ----------
-paginas = {}
-for lote in lotes(list(originales)):
-    d = wiki(prop="revisions", rvprop="content", rvslots="main", redirects=1, titles="|".join(lote))["query"]
-    alias = {}
-    for paso in ("normalized", "redirects"):
-        alias.update({x["to"]: alias.get(x["from"], x["from"]) for x in d.get(paso, [])})
-    for p in d["pages"]:
-        if "revisions" in p:
-            paginas[alias.get(p["title"], p["title"])] = p["revisions"][0]["slots"]["main"]["content"]
+paginas = contenidos(list(originales))
+# Si el nombre lo comparten varias cosas, la ficha del arma está en "Nombre (weapon)"
+homonimas = [n for n in originales if not re.search(r"\{\{Infobox (?:Weapon|Shield)", paginas.get(n, ""))]
+paginas.update({t.removesuffix(" (weapon)"): p for t, p in contenidos([f"{n} (weapon)" for n in homonimas]).items()})
 
 ficheros, sigue = {}, {}
 while True:
@@ -147,19 +120,9 @@ while True:
 # Si no hay icono con el nombre habitual, se usa la imagen de la ficha de la wiki
 elegidos = {}
 for nombre in originales:
-    m = re.search(r"\|[ \t]*image[ \t]*=[ \t]*([^\n|]+\.png)", paginas.get(nombre, ""), re.I)
-    if clave(nombre) in ficheros:
-        elegidos[nombre] = ficheros[clave(nombre)]
-    elif m:
-        elegidos[nombre] = "File:" + m[1].strip().replace("_", " ")
-
-miniaturas = {}
-for lote in lotes(list(elegidos.values())):
-    for p in wiki(prop="imageinfo", iiprop="url", iiurlwidth=360, titles="|".join(lote))["query"]["pages"]:
-        if "imageinfo" not in p:
-            continue
-        info = p["imageinfo"][0]
-        miniaturas[p["title"]] = info.get("thumburl") or info["url"]
+    if fichero := ficheros.get(clave(nombre)) or imagen_de(paginas.get(nombre, "")):
+        elegidos[nombre] = fichero
+urls = miniaturas(elegidos.values())
 
 
 def campo(texto, nombre):
@@ -170,21 +133,12 @@ def campo(texto, nombre):
         return None
 
 
-def descripcion(texto):
-    m = re.search(r"\{\{Description\b.*?\|\s*EN\s*=(.*?)(?:\n\s*\|\s*\w+\s*=|\}\})", texto, re.S)
-    if not m:
-        return None
-    t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", m[1])
-    t = re.sub(r"<br\s*/?>", "\n", t)
-    t = re.sub(r"<[^>]+>|'{2,}|\{\{[^{}]*\}\}", "", t)
-    return re.sub(r"\n{3,}", "\n\n", t).strip() or None
-
-
 def numero(v):
     return int(v) if v == int(v) else v
 
 
 # ---------- Unión ----------
+ARMAS_1_10 = parametros("EquipParamWeapon")
 lista = []
 for nombre, arma in originales.items():
     maximo = len(juego["reinforceTypes"][str(arma["reinforceTypeId"])]) - 1
@@ -202,14 +156,16 @@ for nombre, arma in originales.items():
                if (v := campo(pagina, t + "_guarded")) is not None}
     if bloqueo:
         ficha["bloqueo"] = bloqueo
-    if (fichero := elegidos.get(nombre)) in miniaturas:
-        ficha["img"] = miniaturas[fichero]
+    if (fichero := elegidos.get(nombre)) in urls:
+        ficha["img"] = urls[fichero]
 
     i = identificador.get(clave(nombre))
-    oficial = i and textos["spaes"]["WeaponName.fmg"].get(i)
+    oficial = i and textos["spaes"]["WeaponName"].get(i)
     if oficial:
         ficha.update(n=oficial, en=nombre)
-    texto = i and textos["spaes"]["WeaponCaption.fmg"].get(i)
+    if i in ARMAS_1_10 and not cambiado_despues(pagina):
+        ficha["peso"] = numero(float(ARMAS_1_10[i]["weight"]))
+    texto = i and textos["spaes"]["WeaponCaption"].get(i)
     if texto:
         ficha.update(txt=texto.strip(), es=1)
     elif (texto := descripcion(pagina)):
@@ -217,8 +173,7 @@ for nombre, arma in originales.items():
     lista.append(ficha)
 
 lista.sort(key=lambda a: clave(a["n"]))
-with open("datos.json", "w", encoding="utf-8") as f:
-    json.dump({"v": 2, "curvas": curvas, "armas": lista}, f, ensure_ascii=False, separators=(",", ":"))
+guardar("armas.json", {"v": 2, "curvas": curvas, "armas": lista})
 
 print(f"{len(lista)} armas y escudos, {sum('dlc' in a for a in lista)} del DLC")
 for campo_, etiqueta in (("img", "imagen"), ("peso", "peso"), ("txt", "descripción"), ("es", "español")):

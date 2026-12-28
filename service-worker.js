@@ -2,15 +2,18 @@
 
 /* Archivos de la app: red primero y, si no hay red, caché. Imágenes ya vistas: caché primero. */
 
-const ESTATICO = "claymore-estatico-v2";
+const ESTATICO = "claymore-estatico-v3";
 const IMAGENES = "claymore-imagenes-v2";
 const MAX_IMAGENES = 120; // pocas: el navegador reserva mucho espacio por cada imagen de otra web
-const ARCHIVOS = ["./", "index.html", "style.css", "app.js", "datos.json", "manifest.json",
+const ESPERA_RED_MS = 3000; // con mala cobertura se usa la copia guardada en vez de esperar
+const ARCHIVOS = ["./", "index.html", "style.css?v=3", "app.js?v=3", "manifest.json",
+    "armas.json", "armaduras.json", "hechizos.json", "talismanes.json",
     "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
     event.waitUntil(caches.open(ESTATICO)
-        .then(cache => cache.addAll(ARCHIVOS))
+        /* "reload" salta la caché del navegador: GitHub Pages deja guardar los archivos 10 minutos */
+        .then(cache => cache.addAll(ARCHIVOS.map(archivo => new Request(archivo, { cache: "reload" }))))
         .then(() => self.skipWaiting()));
 });
 
@@ -25,12 +28,17 @@ self.addEventListener("activate", event => {
 async function redPrimero(peticion) {
     const cache = await caches.open(ESTATICO);
 
-    try {
-        const respuesta = await fetch(peticion);
+    const red = fetch(peticion, { cache: "no-cache" }).then(async respuesta => {
         if (respuesta.ok) await cache.put(peticion, respuesta.clone()).catch(() => {});
         return respuesta;
+    });
+    const espera = new Promise((_, rechazar) => setTimeout(rechazar, ESPERA_RED_MS));
+
+    try {
+        return await Promise.race([red, espera]);
     } catch {
-        return await cache.match(peticion, { ignoreSearch: true }) || Response.error();
+        /* Sin copia guardada, merece la pena seguir esperando a la red */
+        return await cache.match(peticion, { ignoreSearch: true }) || red;
     }
 }
 

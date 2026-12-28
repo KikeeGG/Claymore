@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="icon-180.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
     <div class="fondo" id="fondo"></div>
@@ -23,16 +23,19 @@
             <p class="marca">CLAYMORE</p>
         </header>
 
+        <nav class="pestanas tarjeta" id="pestanas" aria-label="Secciones"></nav>
+
         <form class="buscador tarjeta" id="formulario" autocomplete="off">
-            <input id="buscador" type="search" placeholder="Nombre del arma..." enterkeyhint="search"
-                   autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Buscar arma">
+            <input id="buscador" type="search" placeholder="Buscar..." enterkeyhint="search"
+                   autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Buscar">
         </form>
 
         <p class="estado" id="estado">Cargando...</p>
 
         <section id="listado">
             <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
-            <p class="contador" id="contador"></p>
+            <p class="contador" id="contador" aria-live="polite"></p>
+            <div class="categorias" id="otras"></div>
             <div class="rejilla" id="rejilla"></div>
         </section>
 
@@ -41,6 +44,6 @@
         <footer>Para mi papá, de <strong>Kike</strong></footer>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>
