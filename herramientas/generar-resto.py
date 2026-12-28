@@ -12,7 +12,7 @@ lo dicen. La línea corta que trae el juego para cada armadura no es su efecto (
 Uso:  python3 herramientas/generar-resto.py
 """
 import json, pathlib
-from comun import (bajar, cambiado_despues, cargar_textos, clave, contenidos, dato, descripcion, guardar, imagen_de,
+from comun import (marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, dato, descripcion, guardar, imagen_de,
                    identificadores, limpiar, miniaturas, numero, paginas_con, parametros, sin_enlaces, sin_sufijo)
 
 textos = cargar_textos()
@@ -74,6 +74,11 @@ def poner_efecto(ficha):
         ficha["ef"] = efecto
         if not ficha.get("dlc"):
             ficha["efes"] = 1
+
+
+# Iconos que la página de la wiki declara mal
+ICONOS = {"ceruleanambermedallion3": "File:ER Icon Talisman Cerulean Amber Medallion +3.png",
+          "pearldraketalisman1": "File:ER Icon Talisman Pearldrake Talisman +1.png"}
 
 
 def armadura(titulo, pagina):
@@ -139,9 +144,14 @@ SECCIONES = {
 
 for seccion, (crear, paginas) in SECCIONES.items():
     fichas = {t: crear(t, p) for t, p in paginas.items()}
+    for ficha in fichas.values():
+        marcar(ficha)
+        if ficha["id"] == "cruciblehammerhelm":
+            poner_efecto(ficha)
     # Si la ficha no declara imagen, se prueba con el nombre habitual de los iconos
     tipo_icono = {"armaduras": "Armor", "hechizos": "Spell", "talismanes": "Talisman"}[seccion]
     ficheros = {t: imagen_de(p) or f"File:ER Icon {tipo_icono} {sin_sufijo(t)}.png" for t, p in paginas.items()}
+    ficheros.update({t: ICONOS[f["id"]] for t, f in fichas.items() if f["id"] in ICONOS})
     urls = miniaturas(ficheros.values())
     for titulo, ficha in fichas.items():
         if url := urls.get(ficheros[titulo]):

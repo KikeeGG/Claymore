@@ -2,13 +2,13 @@
 
 /* Archivos de la app: red primero y, si no hay red, caché. Imágenes y trozos de mapa ya vistos: caché primero. */
 
-const ESTATICO = "claymore-estatico-v11";
+const ESTATICO = "claymore-estatico-v12";
 const IMAGENES = "claymore-imagenes-v2";
 const MAPA = "claymore-mapa-v1"; // si se regeneran los trozos, subir el número
 const VISTAS_MAPA = ["mapa/superficie.webp", "mapa/subsuelo.webp"];
 const MAX_IMAGENES = 120; // pocas: el navegador reserva mucho espacio por cada imagen de otra web
 const ESPERA_RED_MS = 3000; // con mala cobertura se usa la copia guardada en vez de esperar
-const ARCHIVOS = ["./", "index.html", "style.css?v=10", "app.js?v=10", "manifest.json",
+const ARCHIVOS = ["./", "index.html", "style.css?v=11", "app.js?v=11", "manifest.json",
     "armas.json", "armaduras.json", "hechizos.json", "talismanes.json", "lugares.json", "builds.json", "lagrimas.json",
     "barra-objetos.png", "barra-builds.png",
     "fuentes/eb-garamond-latin-400-normal.woff2", "fuentes/eb-garamond-latin-400-italic.woff2",
@@ -40,11 +40,14 @@ async function redPrimero(peticion) {
     });
     const espera = new Promise((_, rechazar) => setTimeout(rechazar, ESPERA_RED_MS));
 
+    const guardada = () => cache.match(peticion, { ignoreSearch: true });
     try {
-        return await Promise.race([red, espera]);
+        const respuesta = await Promise.race([red, espera]);
+        /* Si la web responde con un error, mejor la copia guardada */
+        return respuesta.ok ? respuesta : await guardada() || respuesta;
     } catch {
         /* Sin copia guardada, merece la pena seguir esperando a la red */
-        return await cache.match(peticion, { ignoreSearch: true }) || red;
+        return await guardada() || red;
     }
 }
 

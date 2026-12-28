@@ -11,7 +11,7 @@ Uso:  python3 herramientas/generar-armas.py
 """
 import re
 
-from comun import (bajar, cambiado_despues, cargar_textos, clave, contenidos, descripcion, guardar, imagen_de, miniaturas,
+from comun import (marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, descripcion, guardar, imagen_de, miniaturas,
                    identificadores, parametros, wiki)
 
 JUEGO = ("https://raw.githubusercontent.com/ThomasJClark/elden-ring-weapon-calculator/"
@@ -173,6 +173,8 @@ for nombre, arma in originales.items():
     lista.append(ficha)
 
 lista.sort(key=lambda a: clave(a["n"]))
+for ficha in lista:
+    marcar(ficha)
 guardar("armas.json", {"v": 2, "curvas": curvas, "armas": lista})
 
 print(f"{len(lista)} armas y escudos, {sum('dlc' in a for a in lista)} del DLC")

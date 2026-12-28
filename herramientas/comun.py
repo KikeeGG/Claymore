@@ -171,6 +171,28 @@ def identificadores(textos, tabla):
     return ids
 
 
+# Solo salen en la Tarnished Edition (o con el Tarnished Pack), según eldenring.wiki.gg
+SOLO_TARNISHED = {
+    "goldenorderflail", "heftyscimitar", "idussword", "leontielsgreatsword", "reedgreatkatana", "reversebladedsword",
+    "ritualthrustingshield", "silvergroovedshield", "brokengoldmask", "goldtattooarm", "goldtattoochest",
+    "goldtattooleg", "leontielsarmor", "leontielsboots", "leontielshat", "leontielshataltered",
+    "leontielsleathergloves", "silvergroovedarmor", "silvergroovedarmoraltered", "silvergroovedgauntlets",
+    "silvergroovedgreaves", "silvergroovedhelm", "steelarmor", "steelgauntlets", "steelgreaves", "steelhelm",
+}
+# Son de Shadow of the Erdtree, pero su página de la wiki no lo marca
+DLC_SIN_MARCA = {"cruciblehammerhelm", "divinebeasttornado", "ghostflamebreath", "watchfulspirit"}
+
+
+def marcar(ficha):
+    """Marcas que la wiki no da sola, y dobles espacios de los textos."""
+    if ficha["id"] in SOLO_TARNISHED:
+        ficha["te"] = 1
+    if ficha["id"] in DLC_SIN_MARCA:
+        ficha["dlc"] = 1
+    if "txt" in ficha:
+        ficha["txt"] = re.sub(r"  +", " ", ficha["txt"])
+
+
 def guardar(fichero, datos):
     with open(fichero, "w", encoding="utf-8") as f:
         texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))

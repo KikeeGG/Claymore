@@ -55,6 +55,8 @@ function crearBoton(clase, texto, alPulsar) {
     return boton;
 }
 
+const rotas = new Set(); // [hueco, ficha] de las imágenes que no llegaron
+
 function imagen(ficha, perezosa) {
     const hueco = () => crear("div", "sin-imagen", "◆");
     if (!ficha.img) return hueco();
@@ -63,13 +65,22 @@ function imagen(ficha, perezosa) {
     img.alt = ficha.n;
     if (perezosa) img.loading = "lazy";
     img.onerror = () => {
-        img.replaceWith(hueco());
+        const sustituto = hueco();
+        img.replaceWith(sustituto);
+        rotas.add([sustituto, ficha]);
         /* La caché no puede distinguir un fallo de una imagen buena: se borra para volver a pedirla */
         window.caches?.open(CACHE_IMAGENES).then(cache => cache.delete(ficha.img)).catch(() => {});
     };
     img.src = ficha.img;
     return img;
 }
+
+/* Al volver la cobertura */
+window.addEventListener("online", () => {
+    const pendientes = [...rotas];
+    rotas.clear();
+    for (const [hueco, ficha] of pendientes) hueco.replaceWith(imagen(ficha, true));
+});
 
 /* ---------- Lista ---------- */
 
@@ -128,6 +139,11 @@ function pintarCategorias() {
         boton.classList.toggle("activa", nombre === s.categoria);
         return boton;
     }));
+
+    /* La fila se desliza de lado: que el filtro elegido no quede fuera de la vista */
+    const fila = $("categorias"), activa = fila.querySelector(".activa");
+    if (activa) fila.scrollLeft += activa.getBoundingClientRect().left - fila.getBoundingClientRect().left
+        - (fila.clientWidth - activa.offsetWidth) / 2;
 }
 
 /* ---------- Piezas de una ficha ---------- */
@@ -191,7 +207,8 @@ function cabecera(ficha, tipo) {
     const hero = crear("section", "hero");
     hero.append(imagen(ficha), crear("h1", "", ficha.n));
     if (ficha.en && ficha.en !== ficha.n) hero.append(crear("p", "original", ficha.en));
-    hero.append(crear("div", "filo"), crear("p", "tipo", ficha.dlc ? `${tipo} (contenido del DLC)` : tipo));
+    const aviso = ficha.dlc ? " (contenido del DLC)" : ficha.te ? " (solo con la Tarnished Edition o su pack)" : "";
+    hero.append(crear("div", "filo"), crear("p", "tipo", tipo + aviso));
     return hero;
 }
 
@@ -552,7 +569,8 @@ function fichaArma(arma) {
     const escudo = arma.c.toLowerCase().includes("escudo");
     const mejora = crear("div", "mejora");
     const variable = crear("div");
-    const botones = [["Sin mejorar", "base"], [`Mejorada +${arma.max}`, "tope"]].map(([nombre, nivel]) => {
+    const niveles = [["Sin mejorar", "base"], ...(arma.max ? [[`Mejorada +${arma.max}`, "tope"]] : [])];
+    const botones = niveles.map(([nombre, nivel]) => {
         const boton = crearBoton("", nombre, () => {
             botones.forEach(b => b.classList.toggle("activa", b === boton));
             const datos = arma[nivel];
@@ -567,8 +585,9 @@ function fichaArma(arma) {
     });
     mejora.append(...botones);
     botones[0].click();
+    const selector = arma.max ? mejora : crear("p", "nota sin-mejora", "Esta arma no se puede mejorar.");
 
-    return [cabecera(arma, arma.c), mejora, variable, ...dondeConseguirlo(arma), ...descripcion(arma)];
+    return [cabecera(arma, arma.c), selector, variable, ...dondeConseguirlo(arma), ...descripcion(arma)];
 }
 
 function fichaArmadura(pieza) {

@@ -32,6 +32,24 @@ def apartado(pagina):
     return re.sub(r"<tabber>\s*\|-\|\s*Retail\s*=(.*?)\|-\|.*?</tabber>", r"\1", texto, flags=re.S)
 
 
+def _a_mano(tipo, frase, donde="", enemigos=()):
+    return [[tipo, donde, [[0, frase, 1]], None, 0, list(enemigos)]]
+
+
+# Objetos cuya página de la wiki no dice dónde se consiguen (comprobado en la del conjunto o su ficha)
+SIN_USAR = "No se puede conseguir: está en los archivos del juego, pero sin usar."
+A_MANO = {f"armaduras/ragged{p}": _a_mano("Cómo se consigue", SIN_USAR) for p in ("armor", "gloves", "hat", "loincloth")}
+A_MANO["hechizos/placidusaxsruin"] = _a_mano("Canje",
+    "Canjea el Recuerdo del señor dragón con la Lectora de Dedos Enia en la Mesa Redonda.", "Mesa Redonda")
+A_MANO["armaduras/cruciblehammerhelm"] = _a_mano("Lo suelta un enemigo",
+    "Lo suelta la Caballera del crisol Devonia, justo al norte del lugar de gracia del este de las Ancient Ruins of Rauh, junto con su martillo.", "Ancient Ruins of Rauh, Land of the Tower", ("Crucible Knight Devonia",))
+# Piezas que se consiguen igual que otra de su conjunto
+COPIAS = {
+    "armaduras/veteranshelm": "armaduras/veteransarmor",
+    "armaduras/noxgreaves": "armaduras/noxmonkarmor"
+}
+
+
 def nombres_oficiales():
     textos = comun.cargar_textos()
     pares = {}
@@ -230,6 +248,7 @@ def main():
                 # El propio objeto pasa a ser "@", así las piezas de un conjunto comparten frase
                 for propio in {titulo, nombres.get(comun.clave(titulo), titulo)}:
                     frase = re.sub(r"(?<!\w)" + re.escape(propio) + r"(?![\w])(?!\s+(?:[A-Z]|of\s))", "@", frase)
+                frase = frase.replace("Logur, the @", "Logur, the Beast Claw")  # es un nombre propio
                 frase = re.sub(r"\s+", " ", re.sub(r"\[\[|\]\]|\{\{|\}\}", "", frase)).strip()
                 if re.search(r"[A-Za-z]{2}", frase) and not RUIDO.search(frase):
                     frases[frase] = frases.get(frase, 0) + 1
@@ -275,6 +294,10 @@ if __name__ == "__main__":
             entradas_ficha.append([e["tipo"], donde, lineas, k, aproximado, e["enemigos"]])
         if entradas_ficha:
             salida[ident] = entradas_ficha
+    for ident, otra in COPIAS.items():
+        salida.setdefault(ident, salida[otra])
+    for ident, lista in A_MANO.items():
+        salida.setdefault(ident, lista)
     comun.guardar(RAIZ / "lugares.json", {"v": 1, "lugares": usados, "objetos": salida})
 
     con_mapa = sum(any(e[3] for e in l) for l in salida.values())
