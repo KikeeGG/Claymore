@@ -423,6 +423,27 @@
    "Spiritcaller Snail",
    "Godskin Apostle",
    "Godskin Noble"
+  ],
+  "lagrimas/greenburstcrystaltear#0": [
+   "Putrid Avatar"
+  ],
+  "lagrimas/crimsonburstdriedtear#0": [
+   "Furnace Golem"
+  ],
+  "armas/devourersscepter#0": [
+   "Knight Bernahl"
+  ],
+  "armas/antspurrapier#0": [
+   "Maleigh Marais, Shaded Castle Castellan"
+  ],
+  "armas/hoslowspetalwhip#0": [
+   "Juno Hoslow, Knight of Blood"
+  ],
+  "hechizos/barrierofgold#0": [
+   "Scarab"
+  ],
+  "hechizos/orderhealing#0": [
+   "Scarab"
   ]
  },
  "nombres": {
@@ -562,6 +583,7 @@
   "Noble Page": "Paje superior",
   "Nox Monk": "Monje Nox",
   "Nox Night Maiden": "Doncella de la noche Nox",
+  "Nox Nightmaiden": "Doncella de la noche Nox",
   "Nox Swordstress": "Espadachina de Nox",
   "Okina": "Okina",
   "Old Knight Istvan": "Vetusto caballero Istvan",
@@ -615,7 +637,8 @@
   "Wandering Noble": "Noble errante",
   "Warhawk": "Halcón de guerra",
   "White Mask Varré": "Varré, el Rostro Alabastrado",
-  "Winged Misbegotten": "Bastardo alado"
+  "Winged Misbegotten": "Bastardo alado",
+  "Wormface": "Caragusano"
  },
  "tipos": {
   "armaduras/deathbeddress#0": "Botín",
@@ -624,6 +647,7 @@
   "armaduras/juvenilescholarrobe#0": "Botín",
   "armas/bloodyhelice#0": "Botín",
   "armas/codedsword#0": "Botín",
-  "talismanes/erdtreesfavor1#0": "Botín"
+  "talismanes/erdtreesfavor1#0": "Botín",
+  "lagrimas/flaskofwondrousphysick#0": "Botín"
  }
 }

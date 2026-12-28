@@ -10,7 +10,7 @@ import comun
 import enemigos
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SECCIONES = ("armas", "armaduras", "hechizos", "talismanes")
+SECCIONES = ("armas", "armaduras", "hechizos", "talismanes", "lagrimas")
 SUFIJOS = ("weapon", "spell", "sorcery", "incantation", "talisman", "armor")
 NOMBRES = ("PlaceName", "NpcName", "GoodsName", "MagicName", "AccessoryName", "ProtectorName", "WeaponName")
 
@@ -18,13 +18,18 @@ NOMBRES = ("PlaceName", "NpcName", "GoodsName", "MagicName", "AccessoryName", "P
 def fichas():
     for seccion in SECCIONES:
         datos = json.loads((RAIZ / f"{seccion}.json").read_text(encoding="utf-8"))
-        for f in datos.get("armas", datos.get("fichas")):
+        extra = [datos["vial"]] if "vial" in datos else []
+        for f in extra + datos.get("armas", datos.get("fichas")):
             yield seccion, f["id"], f.get("en") or f["n"]
+    for f in json.loads((RAIZ / "builds.json").read_text(encoding="utf-8"))["afiladores"]:
+        yield "afiladores", f["id"], f["en"]
 
 
 def apartado(pagina):
     m = re.search(r"^==[^=\n]*?(?:\]\]|\s|==)\s*Acquisition[^\n]*==\s*$(.*?)(?=^==[^=]|\Z)", pagina, re.M | re.S | re.I)
-    return m.group(1).strip() if m else ""
+    texto = m.group(1).strip() if m else ""
+    # Algunas páginas separan el juego actual de una versión de pruebas: vale la primera
+    return re.sub(r"<tabber>\s*\|-\|\s*Retail\s*=(.*?)\|-\|.*?</tabber>", r"\1", texto, flags=re.S)
 
 
 def nombres_oficiales():
@@ -36,6 +41,7 @@ def nombres_oficiales():
             otro = espanol.get(i)
             if nombre and otro and "%null%" not in (nombre, otro) and "[ERROR]" not in nombre:
                 pares.setdefault(comun.clave(nombre), otro.strip())
+    pares.setdefault(comun.clave("Fortified Manor"), "Mansión fortificada")
     return pares
 
 
@@ -54,6 +60,8 @@ def sin_marcas(texto):
 
 def espanol(destino, rotulo, nombres):
     """Nombre oficial de un enlace [[destino|rotulo]]; si no lo hay, se deja como está."""
+    if destino.startswith("Minor Erdtree (") and rotulo == destino:
+        return "Árbol Áureo pequeño"
     posesivo = "'s" if rotulo.endswith("'s") else ""
     for candidato in (rotulo.removesuffix("'s"), rotulo.removesuffix("s"), destino.split("#")[0]):
         if comun.clave(candidato) in nombres:
@@ -90,6 +98,17 @@ def tipo_por_texto(lineas):
     return "Cómo se consigue"
 
 
+# Están cerca del sitio que nombra el texto, no dentro: en el mapa van como zona
+APROXIMADOS = {"lagrimas/strengthknotcrystaltear", "lagrimas/intelligenceknotcrystaltear",
+               "lagrimas/faithknotcrystaltear", "lagrimas/wingedcrystaltear"}
+
+ORIGENES = {"Astrologer", "Bandit", "Confessor", "Hero", "Prisoner", "Prophet", "Samurai", "Vagabond",
+            "Warrior", "Wretch"}
+
+# Las páginas de las hojas de afilar no enlazan el sitio
+SITIOS_FIJOS = {"afiladores/redhotwhetblade": ["Redmane Castle"],
+                "afiladores/glintstonewhetblade": ["Academy of Raya Lucaria"]}
+
 # Grupo de marcadores de la wiki -> icono del mapa
 ICONOS = {"Cave": "cueva", "Catacombs": "catacumbas", "Hero'sGrave": "catacumbas", "Tunnels": "tunel",
           "Church": "iglesia", "Ruins": "ruinas", "UndergroundRuins": "ruinas", "EternalCity": "ruinas",
@@ -120,8 +139,10 @@ def lugares_del_mapa(nombres):
                 icono = ICONOS.get(tipo)
                 if not icono and not region:
                     icono = next((i for patron, i in ICONOS_POR_NOMBRE if re.search(patron, ingles)), None)
+                nombre = ("Árbol Áureo pequeño" if ingles.startswith("Minor Erdtree (")
+                          else nombres.get(comun.clave(ingles), ingles))
                 lugares.setdefault(comun.clave(ingles), [mapa, round(m["x"]), round(9119 - m["y"]),
-                                   icono or "airelibre", nombres.get(comun.clave(ingles), ingles), int(region)])
+                                   icono or "airelibre", nombre, int(region)])
     return lugares
 
 
@@ -148,6 +169,17 @@ def situar(entrada, lugares):
 RUIDO = re.compile(r"^[a-z]{2}:|^Category:|\.(?:png|jpe?g|webp)\s*\||^Unused Content$", re.I)
 
 CABECERA = re.compile(r"^\s*(?:;|\*)?\s*'''\s*([^'\n]+?)\s*:?\s*'''\s*:?(.*)$")
+
+
+def por_ejemplar(e):
+    """De algunas lágrimas hay dos ejemplares ("A / B" y una línea por cada uno): una entrada por sitio."""
+    partes = e["donde"].split(" / ")
+    principales = [i for i, (nivel, _) in enumerate(e["lineas"]) if nivel == 0]
+    if len(partes) < 2 or len(principales) != len(partes):
+        return [e]
+    cortes = principales + [len(e["lineas"])]
+    return [{"tipo": e["tipo"], "donde": parte, "lineas": e["lineas"][cortes[i]:cortes[i + 1]]}
+            for i, parte in enumerate(partes)]
 
 
 def entradas(crudo):
@@ -188,7 +220,10 @@ def main():
     objetos, frases, para_enemigos = {}, collections.OrderedDict(), []
     for seccion, ident, titulo in todas:
         lista = []
-        for i, e in enumerate(entradas(crudos[titulo])):
+        leidas = entradas(crudos[titulo])
+        if seccion == "lagrimas":
+            leidas = [parte for e in leidas for parte in por_ejemplar(e)]
+        for i, e in enumerate(leidas):
             lineas = []
             for nivel, cruda in e["lineas"]:
                 frase = enlaces(sin_marcas(cruda.replace("{{PAGENAME}}", titulo)), nombres)
@@ -200,7 +235,9 @@ def main():
                     frases[frase] = frases.get(frase, 0) + 1
                     lineas.append([nivel, frase])
             enlazados = re.findall(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]", e["donde"])
-            sitios = [destino for destino, _ in enlazados]
+            # "Profeta" o "Confesor" no son sitios: ya lo dice la frase
+            sitios = [destino for destino, _ in enlazados if destino not in ORIGENES]
+            sitios = sitios or SITIOS_FIJOS.get(f"{seccion}/{ident}", [])
             if lineas or sitios:
                 clave, tipo = f"{seccion}/{ident}#{i}", e["tipo"] or tipo_por_texto(e["lineas"])
                 para_enemigos.append((clave, titulo, {"tipo": tipo, "lineas": e["lineas"]}))
@@ -228,6 +265,8 @@ if __name__ == "__main__":
         entradas_ficha = []
         for e in lista:
             k, aproximado = situar(e, lugares)
+            if k and ident in APROXIMADOS:
+                aproximado = 1
             if k:
                 usados[k] = lugares[k][:5]
             donde = ", ".join(dict.fromkeys(espanol(s, s, nombres) for s in e["sitios"]))

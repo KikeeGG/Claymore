@@ -1,6 +1,7 @@
 "use strict";
 
-/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring, y dónde se consiguen.
+/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring, dónde se consiguen,
+   qué le va bien a cada build y el vial de médika milagrosa.
    Los .json juntan datos del juego, de la wiki y los textos oficiales (ver herramientas/). */
 
 const DANOS = { 0: "Físico", 1: "Magia", 2: "Fuego", 3: "Rayo", 4: "Sagrado" };
@@ -18,9 +19,26 @@ const SECCIONES = {
     talismanes: { nombre: "Talismanes", buscar: "Talismán...", categorias: [] }
 };
 
+/* Lo que no sale en las pestañas pero también tiene ficha */
+const APARTE = { lagrimas: {}, afiladores: {} };
+const GRUPOS = { ...SECCIONES, ...APARTE };
+
+/* Las tres partes de la barra de abajo */
+const ZONAS = {
+    objetos: ["Objetos", "M20 4h-4.500L6 13.500 10.500 18 20 8.500ZM4.500 12l7.500 7.500M8 16l-4.500 4.500"],
+    builds: ["Builds", "M12 2.500 21.500 12 12 21.500 2.500 12ZM12 8l4 4-4 4-4-4Z"],
+    vial: ["Vial", "M9.500 3h5M10.500 3v6l-4.700 7.200A3 3 0 0 0 8.300 21h7.400a3 3 0 0 0 2.500-4.800L13.500 9V3M7.500 15h9"]
+};
+
 const $ = id => document.getElementById(id);
 let curvas = {};
 let actual = "armas";
+let zona = "objetos";
+let builds = null;
+let elegida = "sangrado"; // la build que se está mirando
+let frasco = null; // el vial, sin lágrimas
+const vistas = {}; // pantallas de builds y vial ya montadas
+const posiciones = {}; // y por dónde iba cada una
 
 /* "Rivers of Blood" y "rivers-of blood" deben ser lo mismo */
 function clave(texto) {
@@ -431,7 +449,7 @@ function encabezado(tipo, enemigos = []) {
 }
 
 function dondeConseguirlo(ficha) {
-    const entradas = lugares.objetos[`${actual}/${ficha.id}`];
+    const entradas = lugares.objetos[`${ficha.seccion}/${ficha.id}`];
     if (!entradas) return [];
     const nombrado = t => t.replaceAll("@", ficha.n);
     const seccion = apartado("Dónde se consigue");
@@ -589,32 +607,284 @@ function fichaTalisman(talisman) {
     return [...piezas, ...dondeConseguirlo(talisman), ...descripcion(talisman)];
 }
 
-const PINTAR = { armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman };
+const PINTAR = {
+    armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman,
+    lagrimas: fichaLagrima, afiladores: fichaAfilador
+};
+
+/* ---------- Fichas del vial y de las hojas de afilar ---------- */
+
+const duracion = s => s === null ? "Hasta que mueres" : s === 0 ? "Al instante" : s % 60 ? `${s} segundos` : `${s / 60} minutos`;
+
+function fichaLagrima(lagrima) {
+    /* El propio vial comparte ficha, pero no se mezcla consigo mismo */
+    if (lagrima === frasco) return fichaAfilador(frasco);
+
+    const efecto = texto("Efecto", lagrima.cifra, `Dura: ${duracion(lagrima.dur).toLowerCase()}.`);
+    if (lagrima.dlc) efecto.querySelector("p").lang = "en";
+    if (lagrima.copias) efecto.append(crear("p", "nota", "En el juego hay dos: puedes mezclar las dos a la vez."));
+
+    const boton = crearBoton("ancho", "", () => {
+        ponerOQuitar(lagrima.id);
+        rotular();
+    });
+    const rotular = () => {
+        const cuantas = vial.filter(id => id === lagrima.id).length;
+        boton.textContent = sePuedeAnadir(lagrima.id)
+            ? (cuantas ? "Añadir la segunda al vial" : "Añadir a mi vial")
+            : "Quitar de mi vial";
+    };
+    rotular();
+
+    return [cabecera(lagrima, "Lágrima de cristal"), boton, efecto, ...dondeConseguirlo(lagrima), ...descripcion(lagrima)];
+}
+
+function fichaAfilador(objeto) {
+    const piezas = [cabecera(objeto, objeto === frasco ? "Herramienta" : "Para cambiar la afinidad de las armas")];
+    if (objeto.ef) piezas.push(texto("Efecto", objeto.ef));
+    return [...piezas, ...dondeConseguirlo(objeto), ...descripcion(objeto)];
+}
+
+/* ---------- Filas con nota ---------- */
+
+/* Imagen, nombre y una línea que dice qué aporta */
+function linea(ficha, nota) {
+    const boton = crearBoton("linea", undefined, () => abrir(ficha.seccion, ficha));
+    const textos = crear("span");
+    const nombre = crear("strong", "", ficha.n);
+    if (ficha.dlc) nombre.append(" ", crear("em", "dlc", "DLC"));
+    const frase = crear("small", "", nota || ficha.cifra || ficha.ef || "");
+    /* Lo del DLC viene en inglés; las notas propias, no */
+    if (!nota && ficha.dlc) frase.lang = "en";
+    textos.append(nombre, frase);
+    boton.append(imagen(ficha, true), textos);
+    return boton;
+}
+
+/* Tarjetas propias: las de las listas no pueden estar en dos sitios a la vez */
+function cuadricula(seccion, lista) {
+    const rejilla = crear("div", "rejilla");
+    rejilla.append(...lista.map(ficha => {
+        const boton = crearBoton("objeto", undefined, () => abrir(seccion, ficha));
+        boton.append(imagen(ficha, true), crear("span", "", ficha.n));
+        return boton;
+    }));
+    return rejilla;
+}
+
+function titular(titulo, frase) {
+    const hero = crear("div", "titular");
+    hero.append(crear("h1", "", titulo), crear("div", "filo"), crear("p", "", frase));
+    return hero;
+}
+
+/* ---------- Builds ---------- */
+
+/* Las que ya traen el daño o el estado, y las que la wiki señala aparte */
+function armasDe(build) {
+    const [tabla, k] = build.estado ? ["e", build.estado] : ["d", build.dano];
+    return SECCIONES.armas.fichas.filter(a => a.base[tabla]?.[k] || a.id in (build.armas ?? {}));
+}
+
+function pintarBuild(build) {
+    const armas = armasDe(build);
+    const notas = build.armas ?? {};
+    const partes = []; // [rótulo corto, sección]
+
+    const propias = armas.filter(a => !(a.id in notas));
+    const sueltas = armas.filter(a => a.id in notas);
+    if (armas.length) {
+        const seccion = apartado("Armas y escudos");
+        if (propias.length) {
+            seccion.append(crear("p", "nota", "Ya lo hacen de serie."), cuadricula("armas", propias));
+        }
+        seccion.append(...sueltas.map(a => linea(a, notas[a.id])));
+        partes.push([`Armas ${armas.length}`, seccion]);
+    }
+
+    if (build.afinidad) {
+        const [nombre, hoja] = build.afinidad;
+        const otras = SECCIONES.armas.fichas.filter(a => builds.afinables.has(a.id) && !armas.includes(a));
+        const herramientas = ["whetstoneknife", hoja].map(id => APARTE.afiladores.fichas.find(f => f.id === id));
+        const seccion = apartado("Se lo puedes poner",
+            crear("p", "explica", `Con estas dos cosas, en un lugar de gracia, puedes dar afinidad ${nombre} a muchas armas.`),
+            ...herramientas.map(h => linea(h, h.ef)));
+
+        /* Son más de doscientas: van plegadas y ordenadas por tipo, y se montan al abrirlas */
+        const plegado = crear("details", "plegado");
+        plegado.append(crear("summary", "", `Ver las ${otras.length} armas que admiten la afinidad`));
+        plegado.addEventListener("toggle", () => {
+            if (!plegado.open || plegado.childElementCount > 1) return;
+            const tipos = [...new Set(otras.map(a => a.c))].sort((a, b) => a.localeCompare(b, "es"));
+            plegado.append(...tipos.flatMap(tipo =>
+                [crear("h3", "", tipo), cuadricula("armas", otras.filter(a => a.c === tipo))]));
+        });
+        seccion.append(plegado);
+        partes.push(["Con afinidad", seccion]);
+    }
+
+    for (const [grupo, titulo, rotulo] of [["armaduras", "Armaduras", "Armaduras"], ["talismanes", "Talismanes", "Talismanes"],
+        ["hechizos", "Hechizos y encantamientos", "Hechizos"], ["lagrimas", "Lágrimas del vial", "Lágrimas"]]) {
+        const lista = GRUPOS[grupo].fichas.filter(f => f.id in build[grupo]);
+        if (!lista.length) continue;
+        partes.push([`${rotulo} ${lista.length}`, apartado(titulo, ...lista.map(f => linea(f, build[grupo][f.id])))]);
+    }
+
+    const saltos = crear("div", "saltos");
+    saltos.append(...partes.map(([rotulo, seccion]) =>
+        crearBoton("", rotulo, () => seccion.scrollIntoView({ behavior: "smooth", block: "start" }))));
+
+    const vista = crear("div");
+    vista.append(titular(build.n, build.frase), saltos, ...partes.map(([, seccion]) => seccion),
+        crear("p", "nota final", "No salen las cosas que solo protegen de este daño o estado."));
+    return vista;
+}
+
+function mostrarBuilds(id) {
+    const build = builds.builds.find(b => b.id === id) ?? builds.builds.find(b => b.id === elegida);
+    elegida = build.id;
+
+    if (!vistas.menu) {
+        vistas.menu = crear("div", "elegir");
+        vistas.menu.setAttribute("role", "group");
+        vistas.menu.setAttribute("aria-label", "Tipo de build");
+        vistas.menu.append(...builds.builds.map(b => {
+            const boton = crearBoton("categoria", b.n, () => {
+                if (b.id === elegida) return;
+                guardarPosicion();
+                posiciones[`builds/${b.id}`] = 0;
+                history.replaceState(history.state, "", `#builds/${b.id}`);
+                mostrar();
+            });
+            boton.dataset.id = b.id;
+            return boton;
+        }));
+    }
+    for (const boton of vistas.menu.children) {
+        boton.classList.toggle("activa", boton.dataset.id === elegida);
+        boton.setAttribute("aria-pressed", boton.dataset.id === elegida);
+    }
+
+    vistas[elegida] ??= pintarBuild(build);
+    $("zona").replaceChildren(vistas.menu, vistas[elegida]);
+}
+
+/* ---------- Vial ---------- */
+
+/* Las dos lágrimas elegidas se recuerdan en el móvil */
+let vial = [];
+try {
+    const guardado = JSON.parse(localStorage.getItem("claymore-vial"));
+    if (Array.isArray(guardado)) vial = guardado.slice(0, 2);
+} catch {}
+
+const lagrima = id => APARTE.lagrimas.fichas.find(f => f.id === id);
+const copias = id => vial.filter(otra => otra === id).length;
+
+/* Cabe otra si no está ya (o quedan ejemplares) y hay hueco; si está llena, sale la más antigua */
+const sePuedeAnadir = id => copias(id) < (lagrima(id).copias ?? 1) && (vial.length < 2 || !copias(id));
+
+function ponerOQuitar(id) {
+    if (sePuedeAnadir(id)) vial = [...vial, id].slice(-2);
+    else vial.splice(vial.lastIndexOf(id), 1);
+    guardarVial();
+}
+
+function guardarVial() {
+    try { localStorage.setItem("claymore-vial", JSON.stringify(vial)); } catch {}
+    vistas.actualizarVial?.();
+}
+
+function pintarVial() {
+    const vista = crear("div");
+    const huecos = crear("div", "mezcla");
+    const resultado = crear("div", "resultado");
+    resultado.setAttribute("aria-live", "polite");
+    const mas = []; // [botón, lágrima]
+
+    vistas.actualizarVial = () => {
+        huecos.replaceChildren(...[0, 1].map(i => {
+            const puesta = vial[i] && lagrima(vial[i]);
+            const hueco = crearBoton(puesta ? "hueco" : "hueco vacio", undefined, () => {
+                if (!puesta) return lista.scrollIntoView({ behavior: "smooth", block: "start" });
+                vial.splice(i, 1);
+                guardarVial();
+            });
+            if (puesta) {
+                hueco.append(imagen(puesta), crear("span", "", puesta.n), crear("small", "", "Tocar para quitar"));
+            } else {
+                hueco.append(crear("div", "sin-imagen", "+"), crear("span", "", "Elegir lágrima"));
+            }
+            return hueco;
+        }));
+
+        resultado.replaceChildren(...[...new Set(vial)].map(id => {
+            const l = lagrima(id);
+            const efecto = crear("div", "via");
+            const frase = crear("p", "", l.cifra);
+            if (l.dlc) frase.lang = "en";
+            efecto.append(crear("h3", "", copias(id) > 1 ? `${l.n} (las dos)` : l.n), frase,
+                crear("p", "via-donde", `Dura: ${duracion(l.dur).toLowerCase()}`));
+            return efecto;
+        }));
+        if (!vial.length) resultado.append(crear("p", "nota", "Elige dos lágrimas para ver qué hace tu mezcla. Se guarda en el móvil."));
+
+        for (const [boton, l] of mas) {
+            const anade = sePuedeAnadir(l.id);
+            boton.textContent = anade ? "+" : "✓";
+            boton.classList.toggle("puesta", copias(l.id) > 0);
+            boton.setAttribute("aria-label", `${anade ? "Añadir al vial" : "Quitar del vial"}: ${l.n}`);
+        }
+    };
+
+    const lista = crear("div", "lagrimas");
+    for (const grupo of new Set(APARTE.lagrimas.fichas.map(f => f.c))) {
+        lista.append(apartado(grupo, ...APARTE.lagrimas.fichas.filter(f => f.c === grupo).map(l => {
+            const boton = crearBoton("anadir", "+", () => ponerOQuitar(l.id));
+            mas.push([boton, l]);
+            const fila = crear("div", "con-boton");
+            fila.append(linea(l), boton);
+            return fila;
+        })));
+    }
+
+    vista.append(titular(frasco.n, "Mezcla dos lágrimas en un lugar de gracia. Se gasta de un trago y se rellena al descansar."),
+        linea(frasco, "Dónde se consigue el vial"),
+        apartado("Tu mezcla", huecos, resultado), lista);
+    vistas.actualizarVial();
+    return vista;
+}
 
 /* ---------- Navegación ----------
-   La dirección es #seccion o #seccion/objeto, así funciona el gesto "atrás" del móvil. */
+   La dirección es #seccion, #seccion/objeto, #builds/tipo o #vial, así funciona el gesto "atrás" del móvil. */
 
 let volviendo = false;
 let enFicha = false;
+let pantalla = ""; // la de builds o vial que se está viendo
 
 /* Guarda por dónde iba la lista antes de salir de ella */
 function guardarPosicion() {
-    if (!enFicha) SECCIONES[actual].posicion = window.scrollY;
+    if (enFicha) return;
+    if (zona === "objetos") SECCIONES[actual].posicion = window.scrollY;
+    else posiciones[pantalla] = window.scrollY;
 }
 
 function abrir(seccion, ficha) {
     guardarPosicion();
     $("buscador").blur();
-    history.pushState({ desdeLista: true }, "", `#${seccion}/${ficha.id}`);
+    /* La ficha se queda en la parte de la app desde la que se abre */
+    history.pushState({ desdeLista: true, zona }, "", `#${seccion}/${ficha.id}`);
     mostrar();
 }
+
+const inicioDe = parte => parte === "objetos" ? actual : parte;
 
 function volverALista() {
     if (history.state?.desdeLista) {
         if (!volviendo) history.back();
         volviendo = true;
     } else {
-        history.replaceState(null, "", `#${actual}`);
+        history.replaceState(null, "", `#${inicioDe(zona)}`);
         mostrar();
     }
 }
@@ -629,30 +899,65 @@ function cambiarSeccion(seccion) {
 function mostrar() {
     volviendo = false;
     const [seccion, id] = location.hash.slice(1).split("/");
-    actual = Object.hasOwn(SECCIONES, seccion) ? seccion : "armas";
-    const s = SECCIONES[actual];
-    const ficha = id ? s.fichas.find(a => a.id === id) : undefined;
+    const grupo = Object.hasOwn(GRUPOS, seccion) ? GRUPOS[seccion] : undefined;
+    /* El vial tiene ficha, pero no sale entre las lágrimas */
+    const ficha = !id ? undefined : grupo?.fichas?.find(a => a.id === id)
+        ?? (seccion === "lagrimas" && frasco?.id === id ? frasco : undefined);
+
+    if (builds && (seccion === "builds" || seccion === "vial")) zona = seccion;
+    else if (ficha) zona = history.state?.zona ?? { lagrimas: "vial", afiladores: "builds" }[seccion] ?? "objetos";
+    else zona = "objetos";
+    if (zona === "objetos") actual = Object.hasOwn(SECCIONES, seccion) ? seccion : actual;
     enFicha = Boolean(ficha);
 
+    const objetos = zona === "objetos";
     for (const boton of $("pestanas").children) {
         boton.classList.toggle("activa", boton.dataset.seccion === actual);
     }
-    $("buscador").placeholder = s.buscar;
-    $("buscador").value = s.consulta;
-    $("listado").hidden = enFicha;
+    for (const boton of $("barra").children) {
+        boton.classList.toggle("activa", boton.dataset.zona === zona);
+        boton.setAttribute("aria-current", boton.dataset.zona === zona ? "page" : "false");
+    }
+    $("pestanas").hidden = !objetos;
+    $("formulario").hidden = !objetos;
+    $("buscador").placeholder = SECCIONES[actual].buscar;
+    $("buscador").value = SECCIONES[actual].consulta;
+    $("listado").hidden = enFicha || !objetos;
+    $("zona").hidden = enFicha || objetos;
     $("ficha").hidden = !enFicha;
     $("atras").hidden = !enFicha;
     $("fondo").style.backgroundImage = ficha?.img ? `url("${ficha.img}")` : "";
 
     if (ficha) {
-        $("ficha").replaceChildren(...PINTAR[actual](ficha));
+        $("ficha").replaceChildren(...PINTAR[seccion](ficha));
         window.scrollTo(0, 0);
         return;
     }
 
-    pintarCategorias();
-    pintarLista();
-    window.scrollTo(0, s.posicion);
+    if (objetos) {
+        pintarCategorias();
+        pintarLista();
+        window.scrollTo(0, SECCIONES[actual].posicion);
+        return;
+    }
+
+    if (zona === "builds") {
+        mostrarBuilds(id);
+        pantalla = `builds/${elegida}`;
+    } else {
+        vistas.vial ??= pintarVial();
+        vistas.actualizarVial();
+        $("zona").replaceChildren(vistas.vial);
+        pantalla = "vial";
+    }
+    window.scrollTo(0, posiciones[pantalla] ?? 0);
+}
+
+/* Barra de abajo: tocar la parte en la que se está lleva a su principio */
+function irA(parte) {
+    if (parte !== zona) return cambiarSeccion(inicioDe(parte));
+    if (enFicha) volverALista();
+    else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------- Arranque ---------- */
@@ -667,6 +972,24 @@ async function cargarLugares() {
     }
 }
 
+/* Builds y vial: si fallan, quedan los objetos */
+async function cargarBuilds() {
+    try {
+        const [datos, lagrimas] = await Promise.all(["builds.json", "lagrimas.json"].map(async fichero => {
+            const respuesta = await fetch(fichero);
+            if (!respuesta.ok) throw new Error(`${fichero}: ${respuesta.status}`);
+            return respuesta.json();
+        }));
+        frasco = { ...lagrimas.vial, seccion: "lagrimas" };
+        APARTE.lagrimas.fichas = lagrimas.fichas.map(f => ({ ...f, seccion: "lagrimas" }));
+        APARTE.afiladores.fichas = datos.afiladores.map(f => ({ ...f, seccion: "afiladores" }));
+        vial = vial.filter(id => APARTE.lagrimas.fichas.some(f => f.id === id));
+        builds = { ...datos, afinables: new Set(datos.afinables) };
+    } catch (error) {
+        console.error(error);
+    }
+}
+
 async function cargar(id) {
     const respuesta = await fetch(`${id}.json`);
     if (!respuesta.ok) throw new Error(`${id}: ${respuesta.status}`);
@@ -675,14 +998,14 @@ async function cargar(id) {
 
     /* Se puede buscar en español o en inglés */
     const fichas = (datos.armas ?? datos.fichas)
-        .map(a => ({ ...a, claves: [clave(a.n), clave(a.en || a.n)] }))
+        .map(a => ({ ...a, seccion: id, claves: [clave(a.n), clave(a.en || a.n)] }))
         .sort((a, b) => a.n.localeCompare(b.n, "es"));
     Object.assign(SECCIONES[id], { fichas, consulta: "", categoria: "Todas", posicion: 0 });
 }
 
 async function iniciar() {
     try {
-        await Promise.all([...Object.keys(SECCIONES).map(cargar), cargarLugares()]);
+        await Promise.all([...Object.keys(SECCIONES).map(cargar), cargarLugares(), cargarBuilds()]);
     } catch (error) {
         console.error(error);
         $("estado").textContent = "No se han podido cargar los datos. Revisa la conexión y vuelve a abrir la app.";
@@ -691,6 +1014,20 @@ async function iniciar() {
 
     $("estado").hidden = true;
     history.scrollRestoration = "manual";
+
+    $("barra").replaceChildren(...Object.entries(ZONAS).map(([parte, [nombre, dibujo]]) => {
+        const boton = crearBoton("parte", undefined, () => irA(parte));
+        boton.dataset.zona = parte;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const trazo = document.createElementNS(svg.namespaceURI, "path");
+        trazo.setAttribute("d", dibujo);
+        svg.append(trazo);
+        boton.append(svg, crear("span", "", nombre));
+        return boton;
+    }));
+    $("barra").hidden = !builds;
 
     $("pestanas").replaceChildren(...Object.entries(SECCIONES).map(([id, s]) => {
         const boton = crearBoton("pestana", s.nombre, () => {

@@ -1,5 +1,5 @@
 """Funciones que comparten los generadores de datos."""
-import csv, functools, html, io, json, re, unicodedata, urllib.parse, urllib.request, zipfile
+import csv, functools, html, io, json, re, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
 
 WIKI = "https://eldenring.wiki.gg/api.php?"
 TEXTOS = "https://raw.githubusercontent.com/elden-ring-data/msg/HEAD/{}/item.msgbnd.dcx.json"
@@ -9,8 +9,16 @@ JUEGO_1_10 = "https://raw.githubusercontent.com/EldenRingDatabase/erdb/HEAD/src/
 
 def descargar(url):
     peticion = urllib.request.Request(url, headers={"User-Agent": "Claymore (proyecto personal)"})
-    with urllib.request.urlopen(peticion, timeout=90) as respuesta:
-        return respuesta.read()
+    for intento in range(6):
+        try:
+            with urllib.request.urlopen(peticion, timeout=90) as respuesta:
+                return respuesta.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or intento == 5:
+                raise
+            # La wiki pide ir más despacio: se espera lo que diga, o cada vez más
+            espera = error.headers.get("Retry-After", "")
+            time.sleep(int(espera) if espera.isdigit() else 20 * (intento + 1))
 
 
 def bajar(url):
@@ -52,12 +60,19 @@ def contenidos(titulos):
     paginas = {}
     for lote in lotes(titulos):
         d = wiki(prop="revisions", rvprop="content", rvslots="main", redirects=1, titles="|".join(lote))["query"]
-        alias = {}
+        # Varios títulos pedidos pueden acabar en la misma página: todos reciben su texto
+        destino = {t: t for t in lote}
         for paso in ("normalized", "redirects"):
-            alias.update({x["to"]: alias.get(x["from"], x["from"]) for x in d.get(paso, [])})
+            saltos = {x["from"]: x["to"] for x in d.get(paso, [])}
+            destino = {pedido: saltos.get(actual, actual) for pedido, actual in destino.items()}
+        pedidos = {}
+        for pedido, final in destino.items():
+            pedidos.setdefault(final, []).append(pedido)
+        # En el orden en que las devuelve la wiki: los generadores cuentan con él
         for p in d["pages"]:
             if "revisions" in p:
-                paginas[alias.get(p["title"], p["title"])] = p["revisions"][0]["slots"]["main"]["content"]
+                for pedido in pedidos.get(p["title"], []):
+                    paginas[pedido] = p["revisions"][0]["slots"]["main"]["content"]
     return paginas
 
 
@@ -158,4 +173,6 @@ def identificadores(textos, tabla):
 
 def guardar(fichero, datos):
     with open(fichero, "w", encoding="utf-8") as f:
-        json.dump(datos, f, ensure_ascii=False, separators=(",", ":"))
+        texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
+        # espacio irrompible: que el "%" nunca salte solo a la línea siguiente
+        f.write(re.sub(r"(?<=\d) %", "\u00a0%", texto))

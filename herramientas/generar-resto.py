@@ -6,12 +6,17 @@
   Mandan sobre la wiki (muchas fichas conservan valores antiguos), salvo que la wiki registre un parche posterior.
 - Nombres y textos oficiales en español (solo juego base): https://github.com/elden-ring-data/msg
 
+El efecto de las armaduras está en efectos-armaduras.json: son las frases de su descripción que
+lo dicen. La línea corta que trae el juego para cada armadura no es su efecto (a veces es de otra).
+
 Uso:  python3 herramientas/generar-resto.py
 """
+import json, pathlib
 from comun import (bajar, cambiado_despues, cargar_textos, clave, contenidos, dato, descripcion, guardar, imagen_de,
                    identificadores, limpiar, miniaturas, numero, paginas_con, parametros, sin_enlaces, sin_sufijo)
 
 textos = cargar_textos()
+EFECTOS = json.loads(pathlib.Path(__file__).with_name("efectos-armaduras.json").read_text(encoding="utf-8"))
 
 
 def ficha_comun(titulo, pagina, ids, tablas):
@@ -62,8 +67,18 @@ def corregir(ficha, valores, pagina):
 RANURAS = {"Head": "Cabeza", "Chest": "Pecho", "Arms": "Brazos", "Legs": "Piernas"}
 
 
+def poner_efecto(ficha):
+    ficha.pop("ef", None)
+    ficha.pop("efes", None)
+    if efecto := EFECTOS.get(ficha["id"]):
+        ficha["ef"] = efecto
+        if not ficha.get("dlc"):
+            ficha["efes"] = 1
+
+
 def armadura(titulo, pagina):
     ficha = ficha_comun(titulo, pagina, IDS["armaduras"], ("ProtectorName", "ProtectorInfo", "ProtectorCaption"))
+    poner_efecto(ficha)
     ficha["c"] = RANURAS[dato(pagina, "type")]
     ficha.update(cifras(pagina, (("peso", "weight"), ("eq", "poise"))))
     ficha["neg"] = cifras(pagina, (("fis", "physical"), ("gol", "vs_strike"), ("cor", "vs_slash"),
