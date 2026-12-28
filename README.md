@@ -49,6 +49,6 @@ La barra de abajo separa la app en dos partes:
 - Nombres y descripciones en español: textos oficiales del juego base recopilados en [elden-ring-data/msg](https://github.com/elden-ring-data/msg). El DLC aparece en inglés.
 - Dónde se consigue: apartado "Acquisition" de [Elden Ring Wiki](https://eldenring.wiki.gg), CC BY-SA 4.0, traducido para esta app (los nombres son los oficiales en español). Posiciones: mapas interactivos de la misma wiki.
 - Mapa: imagen del mapa del juego, propiedad de FromSoftware, tomada de la wiki.
-- Tipografía: [EB Garamond](https://github.com/octaviopardo/EBGaramond12), SIL Open Font License (ver `fuentes/LICENSE.txt`).
+- Tipografía: [EB Garamond](https://github.com/octaviopardo/EBGaramond12) en logo, títulos y botones, y [Literata](https://github.com/googlefonts/literata), más fácil de leer, en los textos. SIL Open Font License (ver `fuentes/LICENSE.txt`).
 
 Proyecto personal sin relación con FromSoftware ni Bandai Namco.
