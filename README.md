@@ -27,6 +27,7 @@ El mapa no cubre las zonas del DLC.
 | `herramientas/generar-armas.py`, `generar-resto.py` | Vuelven a generar los datos (`comun.py` es compartido) |
 | `herramientas/generar-lugares.py`, `generar-mapa.py` | Vuelven a generar `lugares.json` y `mapa/` (el segundo necesita Pillow) |
 | `herramientas/traducciones.json` | Traducción propia de las explicaciones de la wiki |
+| `herramientas/enemigos.py`, `enemigos.json` | Qué enemigo suelta cada objeto: nombres en español y correcciones revisadas a mano |
 
 ## Fuentes
 

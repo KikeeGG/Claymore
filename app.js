@@ -388,6 +388,14 @@ function marcasDe(entradas) {
     return [...marcas.values()].sort((a, b) => a.aproximada - b.aproximada);
 }
 
+/* "Lo suelta un enemigo" pasa a decir cuál, cuando la wiki lo dice */
+function encabezado(tipo, enemigos = []) {
+    if (!enemigos.length) return tipo;
+    const varios = enemigos.length > 1;
+    const verbo = varios ? "Lo sueltan" : "Lo suelta";
+    return `${tipo.startsWith("A veces") ? "A veces " + verbo.toLowerCase() : verbo}: ${enemigos.join(" / ")}`;
+}
+
 function dondeConseguirlo(ficha) {
     const entradas = lugares.objetos[`${actual}/${ficha.id}`];
     if (!entradas) return [];
@@ -397,9 +405,9 @@ function dondeConseguirlo(ficha) {
     const marcas = marcasDe(entradas);
     if (marcas.length) seccion.append(...crearMapa(marcas), crear("p", "nota", "La marca señala el lugar, no el punto exacto del objeto."));
 
-    for (const [tipo, donde, lineas] of entradas) {
+    for (const [tipo, donde, lineas, , , enemigos] of entradas) {
         const via = crear("div", "via");
-        via.append(crear("h3", "", tipo));
+        via.append(crear("h3", "", encabezado(tipo, enemigos)));
         if (donde) via.append(crear("p", "via-donde", nombrado(donde)));
         const lista = crear("ul");
         for (const [nivel, frase, traducida] of lineas) {

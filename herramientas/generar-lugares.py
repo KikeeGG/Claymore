@@ -7,6 +7,7 @@ frase se traduce a mano en traducciones.json; lo que falte se queda en inglés.
 Con --pendientes FICHERO escribe las frases que aún no tienen traducción."""
 import collections, json, pathlib, re, sys, urllib.parse
 import comun
+import enemigos
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SECCIONES = ("armas", "armaduras", "hechizos", "talismanes")
@@ -184,10 +185,10 @@ def main():
             crudos[base] = apartado(pagina)
     nombres = nombres_oficiales()
 
-    objetos, frases = {}, collections.OrderedDict()
+    objetos, frases, para_enemigos = {}, collections.OrderedDict(), []
     for seccion, ident, titulo in todas:
         lista = []
-        for e in entradas(crudos[titulo]):
+        for i, e in enumerate(entradas(crudos[titulo])):
             lineas = []
             for nivel, cruda in e["lineas"]:
                 frase = enlaces(sin_marcas(cruda.replace("{{PAGENAME}}", titulo)), nombres)
@@ -201,9 +202,15 @@ def main():
             enlazados = re.findall(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]", e["donde"])
             sitios = [destino for destino, _ in enlazados]
             if lineas or sitios:
-                lista.append({"tipo": e["tipo"] or tipo_por_texto(e["lineas"]), "sitios": sitios, "lineas": lineas,
+                clave, tipo = f"{seccion}/{ident}#{i}", e["tipo"] or tipo_por_texto(e["lineas"])
+                para_enemigos.append((clave, titulo, {"tipo": tipo, "lineas": e["lineas"]}))
+                lista.append({"clave": clave, "tipo": tipo, "sitios": sitios, "lineas": lineas,
                               "enlaces": re.findall(r"\[\[([^\]|#]+)", " ".join(c for _, c in e["lineas"]))})
         objetos[f"{seccion}/{ident}"] = lista
+    quien, tipos = enemigos.cargar(para_enemigos)
+    for e in (e for lista in objetos.values() for e in lista):
+        e["tipo"] = tipos.get(e["clave"], e["tipo"])
+        e["enemigos"] = quien.get(e["clave"], [])
     return objetos, frases, nombres
 
 
@@ -226,7 +233,7 @@ if __name__ == "__main__":
             donde = ", ".join(dict.fromkeys(espanol(s, s, nombres) for s in e["sitios"]))
             # Una frase sin traducir va tal cual, marcada con un 0
             lineas = [[n, traducciones.get(f, f), int(f in traducciones)] for n, f in e["lineas"]]
-            entradas_ficha.append([e["tipo"], donde, lineas, k, aproximado])
+            entradas_ficha.append([e["tipo"], donde, lineas, k, aproximado, e["enemigos"]])
         if entradas_ficha:
             salida[ident] = entradas_ficha
     comun.guardar(RAIZ / "lugares.json", {"v": 1, "lugares": usados, "objetos": salida})
@@ -235,4 +242,6 @@ if __name__ == "__main__":
     exactos = sum(any(e[3] and not e[4] for e in l) for l in salida.values())
     hechas = sum(f in traducciones for f in frases)
     print(f"objetos con explicación: {len(salida)} | con mapa: {con_mapa} (en un sitio concreto: {exactos})")
+    botin = [e for l in salida.values() for e in l if e[0] in enemigos.DE_BOTIN]
+    print(f"botín de enemigos con nombre: {sum(bool(e[5]) for e in botin)} de {len(botin)}")
     print(f"frases traducidas: {hechas} de {len(frases)} | lugares usados: {len(usados)}")

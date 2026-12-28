@@ -1,0 +1,629 @@
+{
+ "correcciones": {
+  "armaduras/aristocratheadband#0": [
+   "Wandering Noble"
+  ],
+  "armaduras/battlemagemanchettes#0": [
+   "Battlemage"
+  ],
+  "armaduras/battlemagerobe#0": [
+   "Battlemage"
+  ],
+  "armaduras/beastchampionarmor#0": [
+   "Bernahl"
+  ],
+  "armaduras/beastchampionarmoraltered#0": [
+   "Bernahl"
+  ],
+  "armaduras/beastchampiongauntlets#0": [
+   "Bernahl"
+  ],
+  "armaduras/beastchampiongreaves#0": [
+   "Bernahl"
+  ],
+  "armaduras/beastchampionhelm#0": [
+   "Bernahl"
+  ],
+  "armaduras/bloodhoundknightarmor#0": [
+   "Bloodhound Knight"
+  ],
+  "armaduras/bloodhoundknightarmoraltered#0": [
+   "Bloodhound Knight"
+  ],
+  "armaduras/bloodhoundknightgauntlets#0": [
+   "Bloodhound Knight"
+  ],
+  "armaduras/bloodhoundknightgreaves#0": [
+   "Bloodhound Knight"
+  ],
+  "armaduras/bloodhoundknighthelm#0": [
+   "Bloodhound Knight"
+  ],
+  "armaduras/bluefestivegarb#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/bluefestivehood#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/bluesilvermailarmoraltered#0": [
+   "Albinauric Archer"
+  ],
+  "armaduras/braidedarmwraps#0": [
+   "Hornsent (NPC)"
+  ],
+  "armaduras/braidedcordrobe#0": [
+   "Hornsent (NPC)"
+  ],
+  "armaduras/bullgoatarmor#0": [
+   "Great Horned Tragoth"
+  ],
+  "armaduras/bullgoatgauntlets#0": [
+   "Great Horned Tragoth"
+  ],
+  "armaduras/bullgoatgreaves#0": [
+   "Great Horned Tragoth"
+  ],
+  "armaduras/bullgoathelm#0": [
+   "Great Horned Tragoth"
+  ],
+  "armaduras/caterpillarmask#0": [
+   "Hornsent (NPC)"
+  ],
+  "armaduras/deathmaskhelm#0": [
+   "Wego"
+  ],
+  "armaduras/duelistgreaves#0": [
+   "Grave Warden Duelist"
+  ],
+  "armaduras/festivegarb#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/festivegarbaltered#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/festivehood#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/festivehoodaltered#0": [
+   "Dominula Dancer"
+  ],
+  "armaduras/fingerrobe#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armaduras/footsoldiergauntlets#0": [
+   "Foot Soldier"
+  ],
+  "armaduras/footsoldiergreaves#0": [
+   "Foot Soldier"
+  ],
+  "armaduras/freyjasarmor#0": [
+   "Redmane Freyja"
+  ],
+  "armaduras/freyjasgauntlets#0": [
+   "Redmane Freyja"
+  ],
+  "armaduras/freyjasgreaves#0": [
+   "Redmane Freyja"
+  ],
+  "armaduras/freyjashelm#0": [
+   "Redmane Freyja"
+  ],
+  "armaduras/furleggings#0": [
+   "Ancestral Follower Warrior"
+  ],
+  "armaduras/furraiment#0": [
+   "Ancestral Follower Warrior"
+  ],
+  "armaduras/gaiussgreaves#0": [
+   "Albinauric Archer"
+  ],
+  "armaduras/gravekeepercloak#0": [
+   "Grave Warden Duelist"
+  ],
+  "armaduras/gravekeepercloakaltered#0": [
+   "Grave Warden Duelist"
+  ],
+  "armaduras/greathornedheadband#0": [
+   "Ancestral Follower Warrior"
+  ],
+  "armaduras/haimaglintstonecrown#0": [
+   "Battlemage"
+  ],
+  "armaduras/highpageclothes#0": [
+   "High Page"
+  ],
+  "armaduras/highpageclothesaltered#0": [
+   "High Page"
+  ],
+  "armaduras/highpagehood#0": [
+   "High Page"
+  ],
+  "armaduras/highpriestgloves#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armaduras/highpriesthat#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armaduras/highpriestrobe#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armaduras/highpriestundergarments#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armaduras/lazulirobe#0": [
+   "Lazuli Sorcerer"
+  ],
+  "armaduras/leontielsarmor#0": [
+   "Knight Leontiel"
+  ],
+  "armaduras/leontielsboots#0": [
+   "Knight Leontiel"
+  ],
+  "armaduras/leontielshat#0": [
+   "Knight Leontiel"
+  ],
+  "armaduras/leontielshataltered#0": [
+   "Knight Leontiel"
+  ],
+  "armaduras/leontielsleathergloves#0": [
+   "Knight Leontiel"
+  ],
+  "armaduras/nightmaidenarmor#0": [
+   "Nox Night Maiden"
+  ],
+  "armaduras/nightmaidentwincrown#0": [
+   "Nox Night Maiden"
+  ],
+  "armaduras/noxmonkarmoraltered#0": [
+   "Nox Monk"
+  ],
+  "armaduras/noxmonkhood#0": [
+   "Nox Monk"
+  ],
+  "armaduras/noxmonkhoodaltered#0": [
+   "Nox Monk"
+  ],
+  "armaduras/noxswordstressarmor#0": [
+   "Nox Swordstress"
+  ],
+  "armaduras/noxswordstressarmoraltered#0": [
+   "Nox Swordstress"
+  ],
+  "armaduras/noxswordstresscrown#0": [
+   "Nox Swordstress"
+  ],
+  "armaduras/noxswordstresscrownaltered#0": [
+   "Nox Swordstress"
+  ],
+  "armaduras/oldaristocratcowl#0": [
+   "Wandering Noble"
+  ],
+  "armaduras/oldaristocratgown#0": [
+   "Wandering Noble"
+  ],
+  "armaduras/oldaristocratshoes#0": [
+   "Wandering Noble"
+  ],
+  "armaduras/pagegarb#0": [
+   "Page"
+  ],
+  "armaduras/pagegarbaltered#0": [
+   "Page"
+  ],
+  "armaduras/ragingwolfarmoraltered#0": [
+   "Vargram the Raging Wolf"
+  ],
+  "armaduras/roninsarmor#0": [
+   "Shabriri"
+  ],
+  "armaduras/rottenduelistgreaves#0": [
+   "Rotten Duelist"
+  ],
+  "armaduras/rottenduelisthelm#0": [
+   "Rotten Duelist"
+  ],
+  "armaduras/rottengravekeepercloak#0": [
+   "Putrid Grave Warden Duelist"
+  ],
+  "armaduras/rottengravekeepercloakaltered#0": [
+   "Putrid Grave Warden Duelist"
+  ],
+  "armaduras/sanguinenoblerobe#0": [
+   "Sanguine Noble"
+  ],
+  "armaduras/soiledloincloth#0": [
+   "Hornsent (NPC)"
+  ],
+  "armaduras/verdigrisarmor#0": [
+   "Moore"
+  ],
+  "armaduras/verdigrisgauntlets#0": [
+   "Moore"
+  ],
+  "armaduras/verdigrisgreaves#0": [
+   "Moore"
+  ],
+  "armaduras/verdigrishelm#0": [
+   "Moore"
+  ],
+  "armaduras/warsurgeontrousers#0": [
+   "Nameless White Mask"
+  ],
+  "armas/battlehammer#0": [
+   "Grave Warden Duelist"
+  ],
+  "armas/beastclaw#0": [
+   "Logur, the Beast Claw"
+  ],
+  "armas/beastmanscleaver#0": [
+   "Beastmen"
+  ],
+  "armas/beastmansjarshield#0": [
+   "Beastman of Farum Azula"
+  ],
+  "armas/bloodfiendsarm#0": [
+   "Bloodfiend"
+  ],
+  "armas/chainlinkflail#0": [
+   "Mad Pumpkin Head"
+  ],
+  "armas/claymansharpoon#0": [
+   "Clayman"
+  ],
+  "armas/duelistgreataxe#0": [
+   "Grave Warden Duelist"
+  ],
+  "armas/envoysgreathorn#0": [
+   "Oracle Envoy"
+  ],
+  "armas/envoyslonghorn#0": [
+   "Oracle Envoy"
+  ],
+  "armas/erdtreegreatbow#0": [
+   "Chariot"
+  ],
+  "armas/falx#0": [
+   "Hornsent (NPC)"
+  ],
+  "armas/flail#1": [
+   "Brother Corhyn"
+  ],
+  "armas/freyjasgreatsword#0": [
+   "Redmane Freyja"
+  ],
+  "armas/glintstonestaff#1": [
+   "Wandering Noble"
+  ],
+  "armas/golemgreatbow#0": [
+   "Guardian Golem"
+  ],
+  "armas/golemshalberd#0": [
+   "Guardian Golem"
+  ],
+  "armas/greathornhammer#0": [
+   "Ancestral Follower Warrior"
+  ],
+  "armas/guardiansswordspear#0": [
+   "Erdtree Guardian"
+  ],
+  "armas/helphenssteeple#0": [
+   "Tibia Mariner"
+  ],
+  "armas/ironball#0": [
+   "Blackguard Big Boggart"
+  ],
+  "armas/jawboneaxe#0": [
+   "Ancestral Follower Warrior"
+  ],
+  "armas/leontielsgreatsword#0": [
+   "Knight Leontiel"
+  ],
+  "armas/maternalstaff#0": [
+   "Count Ymir, Mother of Fingers"
+  ],
+  "armas/noxflowingsword#0": [
+   "Nox Swordstress",
+   "Nox Monk"
+  ],
+  "armas/reduvia#0": [
+   "Bloody Finger Nerijus"
+  ],
+  "armas/rottenbattlehammer#0": [
+   "Rotten Duelist"
+  ],
+  "armas/rottenstaff#1": [
+   "Putrid Avatar"
+  ],
+  "armas/royalgreatsword#0": [
+   "Blaidd"
+  ],
+  "armas/ruinsgreatsword#0": [
+   "Misbegotten Warrior",
+   "Crucible Knight"
+  ],
+  "armas/sacrificialaxe#0": [
+   "Deathbird"
+  ],
+  "armas/swordofmilos#0": [
+   "Dung Eater"
+  ],
+  "armas/trollknightssword#0": [
+   "Troll Knight"
+  ],
+  "armas/varresbouquet#0": [
+   "White Mask Varré"
+  ],
+  "armas/verdigrisgreatshield#0": [
+   "Moore"
+  ],
+  "armas/warpick#0": [
+   "Soldier"
+  ],
+  "armas/watchdogsgreatsword#0": [
+   "Erdtree Burial Watchdog"
+  ],
+  "hechizos/aspectsofthecruciblebreath#0": [
+   "Tanith's Knight"
+  ],
+  "hechizos/aspectsofthecruciblehorns#0": [
+   "Crucible Knight"
+  ],
+  "hechizos/beastclawspell#0": [
+   "Logur, the Beast Claw"
+  ],
+  "hechizos/carianpiercer#0": [
+   "Scarab"
+  ],
+  "hechizos/divinefortification#0": [
+   "Teardrop Scarab"
+  ],
+  "hechizos/frenziedburst#0": [
+   "Scarab"
+  ],
+  "hechizos/frozenarmament#0": [
+   "Scarab"
+  ],
+  "hechizos/goldenlightningfortification#0": [
+   "Scarab"
+  ],
+  "hechizos/greatbladephalanx#0": [
+   "Bols, Carian Knight"
+  ],
+  "hechizos/greatoracularbubble#0": [
+   "Scarab"
+  ],
+  "hechizos/lansseaxsglaive#0": [
+   "Ancient Dragon Lansseax"
+  ],
+  "hechizos/multilayeredringoflight#0": [
+   "Phantom Misbegotten Warrior"
+  ],
+  "hechizos/protectionoftheerdtree#0": [
+   "Teardrop Scarab"
+  ],
+  "hechizos/rancorcall#0": [
+   "Scarab"
+  ],
+  "hechizos/roarofrugalea#0": [
+   "Rugalea the Great Red Bear"
+  ],
+  "talismanes/crusadeinsignia#0": [
+   "Fire Knight Queelign"
+  ],
+  "talismanes/flamedraketalisman#0": [
+   "Beastman of Farum Azula"
+  ],
+  "talismanes/flamedraketalisman2#0": [
+   "Beastman of Farum Azula"
+  ],
+  "talismanes/flockscanvastalisman#0": [
+   "Sage Gowry"
+  ],
+  "talismanes/godskinswaddlingcloth#0": [
+   "Spiritcaller Snail",
+   "Godskin Apostle",
+   "Godskin Noble"
+  ]
+ },
+ "nombres": {
+  "Abductor Virgin": "Virgen raptora",
+  "Adan, Thief of Fire": "Adan, el Ladrón del Fuego",
+  "Alabaster Lord": "Señor de alabastro",
+  "Albinauric Archer": "Arquero albináurico",
+  "Albinauric Wolfback Archer": "Arquero albináurico a lomos de lobo",
+  "Anastasia, Tarnished-Eater": "Anastasia, la devoradora de los Sinluz",
+  "Ancestral Follower": "Adorador ancestral",
+  "Ancestral Follower Shaman": "Chamán de la secta ancestral",
+  "Ancestral Follower Warrior": "Guerrero de la secta ancestral",
+  "Ancient Dragon": "Dragón anciano",
+  "Ancient Dragon Lansseax": "Antigua dragona Lansseax",
+  "Ancient Hero of Zamor": "Viejo héroe de Zamor",
+  "Astel, Stars of Darkness": "Astel, el astro fosco",
+  "Avionette Soldier": "Soldado avioneta",
+  "Azula Beastmen": "Hombre bestia de Farum Azula",
+  "Banished Knight": "Caballero proscrito",
+  "Battlemage": "Mago de batalla",
+  "Beastman of Farum Azula": "Hombre bestia de Farum Azula",
+  "Beastmen": "Hombre bestia de Farum Azula",
+  "Bernahl": "Bernahl",
+  "Black Blade Kindred": "Fiel de la Hoja Negra",
+  "Black Knife Assassin": "Asesina de los Cuchillos Negros",
+  "Black Knight": "Caballero negro",
+  "Blackflame Monk": "Monje de llama negra",
+  "Blackguard Big Boggart": "Bandido Gran Boggart",
+  "Blaidd": "Blaidd",
+  "Bloodhound Knight": "Caballero sabueso",
+  "Bloodhound Knight Darriwil": "Caballero sabueso Darriwil",
+  "Bloody Finger Nerijus": "Dedo Sangriento Nerijus",
+  "Bloody Finger Okina": "Dedo Sangriento Okina",
+  "Bols, Carian Knight": "Bols, caballero cariano",
+  "Brother Corhyn": "Hermano Corhyn",
+  "Cemetery Shade": "Sombra de cementerio",
+  "Chariot": "Carro",
+  "Chief Guardian Arghanthy": "Guardia jefe Arghanthy",
+  "Clayman": "Hombre de barro",
+  "Cleanrot Knight": "Caballero Imputrescible",
+  "Commander Niall": "Comandante Niall",
+  "Commander O'Neil": "Comandante O'Neil",
+  "Common Soldier": "Soldado raso",
+  "Commoner": "Plebeyo",
+  "Crucible Axe Knight": "Caballero del crisol con hacha",
+  "Crucible Knight": "Caballero del crisol",
+  "Crucible Knight Ordovis": "Caballero del crisol Ordovis",
+  "Crucible Knight Siluria": "Caballera del crisol Siluria",
+  "Crystal Crab": "Cangrejo cristalino",
+  "Crystalian": "Cristaliano",
+  "Cuckoo Knight": "Caballero del Cuco",
+  "D, Hunter of the Dead": "D, cazador de los muertos",
+  "Death Rite Bird": "Ave del ritual fúnebre",
+  "Deathbird": "Ave de la muerte",
+  "Demi-Human": "Semihumano",
+  "Demi-Human Queen": "Reina semihumana",
+  "Demi-Human Queen Margot": "Margot, la reina semihumana",
+  "Depraved Perfumer": "Perfumista depravado",
+  "Diallos": "Diallos",
+  "Draconic Tree Sentinel": "Centinela agreste draconiano",
+  "Dragonkin Soldier": "Soldado draconiano",
+  "Dragonkin Soldier of Nokstella": "Soldado draconiano de Nokstella",
+  "Dung Eater": "Zampaheces",
+  "Elemer of the Briar": "Elemer de la Zarza",
+  "Eleonora, Violet Bloody Finger": "Eleonora, Dedo Sangriento violeta",
+  "Ensha of the Royal Remains": "Ensha el profanador de tumbas reales",
+  "Erdtree Avatar": "Avatar del Árbol Áureo",
+  "Erdtree Burial Watchdog": "Perro guardián funerario del Árbol Áureo",
+  "Erdtree Guardian": "Guardián del Árbol Áureo",
+  "Esgar, Priest of Blood": "Esgar, Sacerdote de la Sangre",
+  "Exile Soldier": "Soldado exiliado",
+  "Fallen Hawk Soldier": "Soldado del Halcón Caído",
+  "Fallingstar Beast": "Bestia de la Estrella fugaz",
+  "Fanged Imp": "Diablillo colmilludo",
+  "Festering Fingerprint Vyke": "Vyke de las huellas infestadas",
+  "Fia's Champions": "Campeones de Fia",
+  "Fire Monk": "Monje ígneo",
+  "Fire Prelate": "Prelado de fuego",
+  "First-Generation Albinauric": "Albináurico de primera generación",
+  "Foot Soldier": "Soldado de a pie",
+  "Full-Grown Fallingstar Beast": "Bestia adulta de la Estrella fugaz",
+  "Glintstone Dragon Adula": "Adula, dragón de piedra refulgente",
+  "Glintstone Miner": "Minero de piedra refulgente",
+  "Glintstone Sorcerer": "Hechicero de piedra refulgente",
+  "Godefroy the Grafted": "Godefroy, el Injertado",
+  "Godrick Foot Soldier": "Soldado de a pie de Godrick",
+  "Godrick Knight": "Caballero de Godrick",
+  "Godrick Soldier": "Soldado de Godrick",
+  "Godskin Apostle": "Apóstol sacrodermo",
+  "Godskin Noble": "Noble sacrodermo",
+  "Grafted Scion": "Vástago injertado",
+  "Grave Warden Duelist": "Duelista guardián de las tumbas",
+  "Great Horned Tragoth": "Tragoth, el Gran Astado",
+  "Guardian Golem": "Gólem guardián",
+  "Guilty": "Culpable",
+  "Haligtree Foot Soldier": "Soldado de a pie del Árbol Hierático",
+  "Haligtree Knight": "Caballero del Árbol Hierático",
+  "Haligtree Soldier": "Soldado del Árbol Hierático",
+  "High Page": "Paje superior",
+  "Highwayman": "Bandolero",
+  "Imp": "Diablillo",
+  "Inquisitor Ghiza": "Inquisidor Ghiza",
+  "Juno Hoslow, Knight of Blood": "Juno Hoslow, Caballero de la Sangre",
+  "Kaiden Sellsword": "Soldado a sueldo de Kaiden",
+  "Kindred of Rot": "Ancestro de la putrefacción",
+  "Knight Bernahl": "Caballero Bernahl",
+  "Land Octopus": "Pulpo terrestre",
+  "Lazuli Sorcerer": "Hechicero de Lazuli",
+  "Leonine Misbegotten": "Bastardo leonino",
+  "Leyndell Foot Soldier": "Soldado de a pie de Leyndell",
+  "Leyndell Knight": "Caballero de Leyndell",
+  "Leyndell Soldier": "Soldado de Leyndell",
+  "Loretta, Knight of the Haligtree": "Loretta, centinela del Árbol Hierático",
+  "Mad Pumpkin Head": "Lunático calabezudo",
+  "Magma Wyrm": "Dragón de magma",
+  "Magma Wyrm Makar": "Dragón de magma Makar",
+  "Maleigh Marais, Shaded Castle Castellan": "Maleigh Marais, guardián del Castillo Sombrío",
+  "Man-Serpent": "Hombre serpiente",
+  "Margit the Fell Omen": "Margit, el Augurio Caído",
+  "Marionette Soldier": "Soldado marioneta",
+  "Mausoleum Foot Soldier": "Soldado de a pie del mausoleo",
+  "Mausoleum Knight": "Caballero del mausoleo",
+  "Mausoleum Soldier": "Soldado del mausoleo",
+  "Millicent": "Millicent",
+  "Mimic Tear": "Lágrima mimética",
+  "Miner": "Minero",
+  "Miranda the Blighted Bloom": "Miranda, la flor marchita",
+  "Misbegotten": "Bastardo",
+  "Misbegotten Crusader": "Paladín bastardo",
+  "Misbegotten Warrior": "Guerrero bastardo",
+  "Mohg, the Omen": "Mohg, el Augurio",
+  "Moongrum, Carian Knight": "Moongrum, caballero cariano",
+  "Nameless White Mask": "Máscara blanca sin nombre",
+  "Necromancer Garris": "Nigromante Garris",
+  "Nepheli Loux": "Nepheli Loux",
+  "Night's Cavalry": "Caballería nocturna",
+  "Noble Page": "Paje superior",
+  "Nox Monk": "Monje Nox",
+  "Nox Night Maiden": "Doncella de la noche Nox",
+  "Nox Swordstress": "Espadachina de Nox",
+  "Okina": "Okina",
+  "Old Knight Istvan": "Vetusto caballero Istvan",
+  "Omen (Enemy)": "Augurio",
+  "Omenkiller": "Asesino de augurios",
+  "Onyx Lord": "Señor de ónice",
+  "Oracle Envoy": "Emisario del oráculo",
+  "Page": "Paje",
+  "Patches": "Parches",
+  "Perfumer": "Perfumista",
+  "Preceptor Miriam": "Preceptora Miriam",
+  "Putrid Avatar": "Avatar putrefacto",
+  "Putrid Crystalian": "Cristaliano pútrido",
+  "Putrid Grave Warden Duelist": "Duelista guardián de las tumbas putrefacto",
+  "Radahn Foot Soldier": "Soldado de a pie de Radahn",
+  "Radahn Soldier": "Soldado de Radahn",
+  "Raya Lucaria Foot Soldier": "Soldado de a pie de Raya Lucaria",
+  "Raya Lucaria Soldier": "Soldado de Raya Lucaria",
+  "Recusant Henricus": "Recusante Henricus",
+  "Redmane Knight": "Caballero Melena Roja",
+  "Rileigh the Idle": "Rileigh, el holgazán",
+  "Rotten Duelist": "Duelista podrido",
+  "Roundtable Knight Vyke": "Caballero Vyke de la Mesa Redonda",
+  "Royal Knight Loretta": "Guardia Real Loretta",
+  "Runebear": "Oso rúnico",
+  "Sage Gowry": "Sabio Gowry",
+  "Sanguine Noble": "Noble sanguino",
+  "Sanguine Noble (Invader)": "Noble sanguino",
+  "Scaly Misbegotten": "Bastardo escamoso",
+  "Scarab": "Escarabajo",
+  "Second-Generation Albinauric": "Albináurico de segunda generación",
+  "Shabriri": "Shabriri",
+  "Sir Gideon Ofnir, the All-Knowing": "Sir Gideon Ofnir el Omnisciente",
+  "Skeleton": "Esqueleto",
+  "Soldier": "Soldado de cualquier bando",
+  "Sorcerer Rogier": "Hechicero Rogier",
+  "Spiritcaller Snail": "Caracola invocadora",
+  "Stonedigger Troll": "Trol excavapiedra",
+  "Tanith's Knight": "Caballero de Tanith",
+  "Teardrop Scarab": "Escarabajo lacrimal",
+  "The Noble Broken Mask": "Noble de la Máscara Rota",
+  "Thops": "Thops",
+  "Tibia Mariner": "Barquero tibial",
+  "Tree Sentinel": "Centinela agreste",
+  "Troll": "Trol",
+  "Troll Knight": "Caballero trol",
+  "Ulcerated Tree Spirit": "Espíritu del árbol ulcerado",
+  "Valiant Gargoyle": "Gárgola denodada",
+  "Vargram the Raging Wolf": "Vargram, el Lobo Furioso",
+  "Vulgar Militia": "Carne de cañón",
+  "Wandering Noble": "Noble errante",
+  "Warhawk": "Halcón de guerra",
+  "White Mask Varré": "Varré, el Rostro Alabastrado",
+  "Winged Misbegotten": "Bastardo alado"
+ },
+ "tipos": {
+  "armaduras/deathbeddress#0": "Botín",
+  "armaduras/eldenlordarmor#0": "Recompensa de jefe",
+  "armaduras/eldenlordarmoraltered#0": "Recompensa de jefe",
+  "armaduras/juvenilescholarrobe#0": "Botín",
+  "armas/bloodyhelice#0": "Botín",
+  "armas/codedsword#0": "Botín",
+  "talismanes/erdtreesfavor1#0": "Botín"
+ }
+}
