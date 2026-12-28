@@ -1,6 +1,6 @@
 "use strict";
 
-/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring.
+/* Claymore · armas, armaduras, hechizos y talismanes de Elden Ring, y dónde se consiguen.
    Los .json juntan datos del juego, de la wiki y los textos oficiales (ver herramientas/). */
 
 const DANOS = { 0: "Físico", 1: "Magia", 2: "Fuego", 3: "Rayo", 4: "Sagrado" };
@@ -187,6 +187,233 @@ function descripcion(ficha) {
         : [];
 }
 
+/* ---------- Dónde se consigue ----------
+   Las explicaciones y los lugares están en lugares.json; el mapa, troceado en mapa/.
+   Las posiciones se miden en unidades del mapa original (9645 x 9119). */
+
+const MAPA = { ancho: 9645, alto: 9119, trozo: 1024 };
+const ZOOMS = [0.1, 0.22, 0.45]; // px por unidad; el nivel 0 es el mapa entero
+const RADIO_ZONA = 420; // círculo de las posiciones aproximadas
+const CAPAS = { superficie: "Superficie", subsuelo: "Subsuelo" };
+
+/* Un dibujo por tipo de sitio, en una rejilla de 24 x 24 */
+const SITIOS = {
+    cueva: ["Cueva", "M2 20C3 11 7 4 12 4s9 7 10 16ZM8 20c0-5 1.5-8 4-8s4 3 4 8"],
+    catacumbas: ["Catacumbas", "M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 7v9M9 10h6"],
+    tunel: ["Túnel o mina", "M4 9c5-6 11-6 16 0M12 5v1M13 6 6 20M11 6l7 14"],
+    iglesia: ["Iglesia", "M12 2v6M9.5 4.500h5M5 21v-9l7-5 7 5v9ZM10 21v-4a2 2 0 0 1 4 0v4"],
+    ruinas: ["Ruinas", "M3 21h18M6 21V6l2 2 2-3v16M15 21v-9l2-1 2 2v8"],
+    cabana: ["Cabaña", "M3 11 12 4l9 7M5 10v11h14V10M10 21v-6h4v6"],
+    pueblo: ["Aldea o pueblo", "M2 21v-8l5-4 5 4v8ZM12 21V9l5-5 5 5v12H12M7 21v-4M17 21v-5"],
+    torre: ["Torre", "M7 21V9L5 7V3h3v2h2.500V3h3v2H16V3h3v4l-2 2v12ZM12 12v3M5 21h14"],
+    castillo: ["Castillo o fortaleza", "M3 21V7h2V4h2v3h2v5h6V7h2V4h2v3h2v14ZM10 21v-4a2 2 0 0 1 4 0v4"],
+    carcel: ["Cárcel eterna", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 4.500v15M12 3v18M16 4.500v15"],
+    arbol: ["Árbol Áureo pequeño", "M12 21v-9M12 16l-4-4M12 14l4-4M9 21h6M12 12c-5 0-8-2-7-5 0-3 3-5 7-4 4-1 7 1 7 4 1 3-2 5-7 5"],
+    coliseo: ["Coliseo", "M3 21V9c2-6 16-6 18 0v12ZM3 13h18M7 21v-4a1.500 1.500 0 0 1 3 0v4M14 21v-4a1.500 1.500 0 0 1 3 0v4"],
+    airelibre: ["Al aire libre", "M6 22V3M6 4h13l-4 4.500 4 4.500H6M3 22h7"]
+};
+
+let lugares = { lugares: {}, objetos: {} };
+
+function icono(tipo) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const trazo = document.createElementNS(svg.namespaceURI, "path");
+    trazo.setAttribute("d", SITIOS[tipo][1]);
+    svg.append(trazo);
+    return svg;
+}
+
+const porcentaje = (valor, total) => `${valor / total * 100}%`;
+
+/* marcas: [{ capa, x, y, tipo, nombre, aproximada }]. Se arrastra con el dedo como cualquier zona con scroll */
+function crearMapa(marcas) {
+    const vista = crear("div", "mapa-vista");
+    const lienzo = crear("div", "mapa-lienzo");
+    vista.append(lienzo);
+    vista.tabIndex = 0;
+    vista.setAttribute("role", "group");
+    vista.setAttribute("aria-label", "Mapa");
+
+    let elegida = marcas[0];
+    let nivel = 2;
+    let escala = 0;
+    let capa = "";
+    const trozos = new Set();
+
+    const escalaDe = n => n ? ZOOMS[n - 1] : Math.min(vista.clientWidth / MAPA.ancho, vista.clientHeight / MAPA.alto);
+
+    /* Solo se piden los trozos que se ven; con el mapa lejos basta la vista general del fondo */
+    function pintarTrozos() {
+        if (escala * MAPA.ancho <= 1100) return;
+        const lado = MAPA.trozo * escala;
+        const rango = (desde, largo, total) => {
+            const primero = Math.max(0, Math.floor((desde - 60) / lado));
+            const ultimo = Math.min(Math.ceil(total / MAPA.trozo) - 1, Math.floor((desde + largo + 60) / lado));
+            return Array.from({ length: Math.max(0, ultimo - primero + 1) }, (_, i) => primero + i);
+        };
+        for (const columna of rango(vista.scrollLeft, vista.clientWidth, MAPA.ancho)) {
+            for (const fila of rango(vista.scrollTop, vista.clientHeight, MAPA.alto)) {
+                const nombre = `${columna}_${fila}`;
+                if (trozos.has(nombre)) continue;
+                trozos.add(nombre);
+                const x = columna * MAPA.trozo, y = fila * MAPA.trozo;
+                const img = crear("img", "mapa-trozo");
+                img.alt = "";
+                img.draggable = false;
+                img.onerror = () => { img.remove(); trozos.delete(nombre); };
+                Object.assign(img.style, {
+                    left: porcentaje(x, MAPA.ancho), top: porcentaje(y, MAPA.alto),
+                    width: porcentaje(Math.min(MAPA.trozo, MAPA.ancho - x), MAPA.ancho),
+                    height: porcentaje(Math.min(MAPA.trozo, MAPA.alto - y), MAPA.alto)
+                });
+                img.src = `mapa/${capa}/${nombre}.webp`;
+                lienzo.prepend(img);
+            }
+        }
+    }
+
+    function pintarCapa() {
+        if (capa === elegida.capa) return;
+        capa = elegida.capa;
+        trozos.clear();
+        lienzo.style.backgroundImage = `url("mapa/${capa}.webp")`;
+        lienzo.replaceChildren(...marcas.filter(m => m.capa === capa).flatMap(marca => {
+            const en = { left: porcentaje(marca.x, MAPA.ancho), top: porcentaje(marca.y, MAPA.alto) };
+            const pin = crearBoton("pin", undefined, () => elegir(marca));
+            pin.setAttribute("aria-label", marca.nombre);
+            pin.append(icono(marca.tipo));
+            Object.assign(pin.style, en);
+            marca.pin = pin;
+            if (!marca.aproximada) return [pin];
+            const zona = crear("div", "zona");
+            Object.assign(zona.style, en, { width: porcentaje(RADIO_ZONA * 2, MAPA.ancho) });
+            return [zona, pin];
+        }));
+    }
+
+    /* Deja en el centro el punto (x, y) del mapa */
+    function colocar(x, y) {
+        escala = escalaDe(nivel);
+        lienzo.style.width = `${MAPA.ancho * escala}px`;
+        lienzo.style.height = `${MAPA.alto * escala}px`;
+        vista.scrollLeft = x * escala - vista.clientWidth / 2;
+        vista.scrollTop = y * escala - vista.clientHeight / 2;
+        menos.disabled = nivel === 0;
+        mas.disabled = nivel === ZOOMS.length;
+        pintarTrozos();
+    }
+
+    /* Si la marca elegida está a la vista, el zoom va hacia ella; si se ha ido a otro lado, hacia el centro */
+    function zoom(paso) {
+        const izquierda = vista.scrollLeft / escala, arriba = vista.scrollTop / escala;
+        const ancho = vista.clientWidth / escala, alto = vista.clientHeight / escala;
+        const aLaVista = elegida.capa === capa && elegida.x >= izquierda && elegida.x <= izquierda + ancho
+            && elegida.y >= arriba && elegida.y <= arriba + alto;
+        const centro = !nivel || aLaVista ? [elegida.x, elegida.y] : [izquierda + ancho / 2, arriba + alto / 2];
+        nivel = Math.min(ZOOMS.length, Math.max(0, nivel + paso));
+        colocar(...centro);
+    }
+
+    function elegir(marca) {
+        elegida = marca;
+        if (!nivel) nivel = 2;
+        pintarCapa();
+        colocar(marca.x, marca.y);
+        for (const m of marcas) {
+            m.boton.classList.toggle("activa", m === marca);
+            m.boton.setAttribute("aria-pressed", m === marca);
+            m.pin?.classList.toggle("activa", m === marca);
+        }
+    }
+
+    const menos = crearBoton("", "−", () => zoom(-1));
+    const mas = crearBoton("", "+", () => zoom(1));
+    menos.setAttribute("aria-label", "Alejar el mapa");
+    mas.setAttribute("aria-label", "Acercar el mapa");
+    const zooms = crear("div", "mapa-zoom");
+    zooms.append(mas, menos);
+
+    const leyenda = crear("div", "leyenda");
+    leyenda.append(...marcas.map(marca => {
+        const textos = crear("span");
+        const detalle = [SITIOS[marca.tipo][0], CAPAS[marca.capa].toLowerCase()];
+        if (marca.aproximada) detalle.push("zona aproximada");
+        textos.append(crear("strong", "", marca.nombre), crear("small", "", detalle.join(", ")));
+        marca.boton = crearBoton("sitio", undefined, () => elegir(marca));
+        marca.boton.append(icono(marca.tipo), textos);
+        return marca.boton;
+    }));
+
+    vista.addEventListener("scroll", pintarTrozos, { passive: true });
+
+    /* Con ratón se arrastra igual que con el dedo */
+    let agarre = null;
+    vista.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "mouse" || e.target.closest("button")) return;
+        agarre = { x: e.clientX + vista.scrollLeft, y: e.clientY + vista.scrollTop };
+        vista.setPointerCapture(e.pointerId);
+    });
+    vista.addEventListener("pointermove", e => {
+        if (!agarre) return;
+        vista.scrollLeft = agarre.x - e.clientX;
+        vista.scrollTop = agarre.y - e.clientY;
+    });
+    for (const fin of ["pointerup", "pointercancel"]) vista.addEventListener(fin, () => { agarre = null; });
+
+    /* El tamaño no se sabe hasta que el mapa está en la página (y cambia al girar el móvil) */
+    let ancho = 0;
+    new ResizeObserver(() => {
+        if (!vista.clientWidth || vista.clientWidth === ancho) return;
+        ancho = vista.clientWidth;
+        elegir(elegida);
+    }).observe(vista);
+
+    const caja = crear("div", "mapa");
+    caja.append(vista, zooms);
+    return [caja, leyenda];
+}
+
+/* Las marcas de una ficha, sin repetir sitio */
+function marcasDe(entradas) {
+    const marcas = new Map();
+    for (const [, , , sitio, aproximado] of entradas) {
+        if (!sitio) continue;
+        const [capa, x, y, tipo, nombre] = lugares.lugares[sitio];
+        const anterior = marcas.get(sitio);
+        marcas.set(sitio, { capa, x, y, tipo, nombre, aproximada: Boolean(aproximado) && (anterior?.aproximada ?? true) });
+    }
+    /* Primero los sitios concretos */
+    return [...marcas.values()].sort((a, b) => a.aproximada - b.aproximada);
+}
+
+function dondeConseguirlo(ficha) {
+    const entradas = lugares.objetos[`${actual}/${ficha.id}`];
+    if (!entradas) return [];
+    const nombrado = t => t.replaceAll("@", ficha.n);
+    const seccion = apartado("Dónde se consigue");
+
+    const marcas = marcasDe(entradas);
+    if (marcas.length) seccion.append(...crearMapa(marcas), crear("p", "nota", "La marca señala el lugar, no el punto exacto del objeto."));
+
+    for (const [tipo, donde, lineas] of entradas) {
+        const via = crear("div", "via");
+        via.append(crear("h3", "", tipo));
+        if (donde) via.append(crear("p", "via-donde", nombrado(donde)));
+        const lista = crear("ul");
+        for (const [nivel, frase, traducida] of lineas) {
+            const paso = crear("li", nivel ? "sub" : "", nombrado(frase));
+            if (!traducida) paso.lang = "en";
+            lista.append(paso);
+        }
+        via.append(lista);
+        seccion.append(via);
+    }
+    if (!marcas.length && ficha.dlc) seccion.append(crear("p", "nota", "El mapa no cubre las zonas del DLC."));
+    return [seccion];
+}
+
 /* ---------- Armas: poder de hechizo (báculos y sellos) ---------- */
 
 /* Los atributos que escribe la persona se recuerdan en el móvil */
@@ -285,7 +512,7 @@ function fichaArma(arma) {
     mejora.append(...botones);
     botones[0].click();
 
-    return [cabecera(arma, arma.c), mejora, variable, ...descripcion(arma)];
+    return [cabecera(arma, arma.c), mejora, variable, ...dondeConseguirlo(arma), ...descripcion(arma)];
 }
 
 function fichaArmadura(pieza) {
@@ -297,7 +524,7 @@ function fichaArmadura(pieza) {
         apartado("Negación de daños", filas(nombrar(pieza.neg, NEGACION, true), "dos columnas")),
         apartado("Resistencia", filas(resistencias, "dos"))];
     if (pieza.ef) piezas.push(texto("Efecto", pieza.ef));
-    return [...piezas, ...descripcion(pieza)];
+    return [...piezas, ...dondeConseguirlo(pieza), ...descripcion(pieza)];
 }
 
 function fichaHechizo(hechizo) {
@@ -310,14 +537,14 @@ function fichaHechizo(hechizo) {
         apartado("Coste", filas(coste))];
     if (doble) piezas.at(-1).append(crear("p", "nota", "La cifra entre paréntesis es el coste mientras se mantiene."));
     if (hechizo.ef) piezas.push(texto("Efecto", hechizo.ef));
-    return [...piezas, ...descripcion(hechizo)];
+    return [...piezas, ...dondeConseguirlo(hechizo), ...descripcion(hechizo)];
 }
 
 function fichaTalisman(talisman) {
     const piezas = [cabecera(talisman, "Talismán")];
     if (talisman.ef) piezas.push(texto("Efecto", talisman.ef));
     if (talisman.peso !== undefined) piezas.push(apartado("Equipo", filas([["Peso", talisman.peso]])));
-    return [...piezas, ...descripcion(talisman)];
+    return [...piezas, ...dondeConseguirlo(talisman), ...descripcion(talisman)];
 }
 
 const PINTAR = { armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman };
@@ -388,6 +615,16 @@ function mostrar() {
 
 /* ---------- Arranque ---------- */
 
+/* Si falla, la app funciona igual, sin el apartado de dónde se consigue */
+async function cargarLugares() {
+    try {
+        const respuesta = await fetch("lugares.json");
+        if (respuesta.ok) lugares = await respuesta.json();
+    } catch (error) {
+        console.error(error);
+    }
+}
+
 async function cargar(id) {
     const respuesta = await fetch(`${id}.json`);
     if (!respuesta.ok) throw new Error(`${id}: ${respuesta.status}`);
@@ -403,7 +640,7 @@ async function cargar(id) {
 
 async function iniciar() {
     try {
-        await Promise.all(Object.keys(SECCIONES).map(cargar));
+        await Promise.all([...Object.keys(SECCIONES).map(cargar), cargarLugares()]);
     } catch (error) {
         console.error(error);
         $("estado").textContent = "No se han podido cargar los datos. Revisa la conexión y vuelve a abrir la app.";

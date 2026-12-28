@@ -132,6 +132,55 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 .fila label { flex: 1; }
 .fila.total dd { font-size: 34px; line-height: 1; color: var(--oro); font-weight: 600; }
 
+/* ---------- Dónde se consigue ---------- */
+
+.mapa { position: relative; margin-top: 10px; border: 1px solid var(--linea); background: #16140f; }
+.mapa-vista {
+    display: flex; height: clamp(240px, 80vw, 340px); overflow: auto; cursor: grab;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.mapa-vista::-webkit-scrollbar { display: none; }
+.mapa-vista:active { cursor: grabbing; }
+.mapa-vista:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+/* margin auto centra el mapa cuando cabe entero */
+.mapa-lienzo { position: relative; flex: none; margin: auto; background: center / 100% 100% no-repeat; user-select: none; -webkit-user-select: none; }
+.mapa-trozo { position: absolute; display: block; }
+.mapa-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; }
+.mapa-zoom button { width: 40px; height: 40px; border: 1px solid var(--linea); background: rgba(14, 13, 10, 0.86); color: var(--oro); font-size: 24px; line-height: 1; }
+.mapa-zoom button:disabled { opacity: 0.4; cursor: default; }
+
+/* La marca: un rombo cuya punta de abajo cae sobre el sitio */
+.pin { position: absolute; width: 38px; height: 46px; transform: translate(-50%, -100%); z-index: 1; color: var(--pergamino); }
+.pin::before {
+    content: ""; position: absolute; left: 4px; top: 6px; width: 30px; height: 30px;
+    border: 1.5px solid var(--oro); border-radius: 50% 50% 4px 50%; transform: rotate(45deg);
+    background: #14120d; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.pin svg { position: absolute; left: 8.5px; top: 10.5px; width: 21px; height: 21px; }
+.pin.activa { z-index: 2; color: #14120d; }
+.pin.activa::before { background: var(--oro); border-color: #f6e6b8; }
+.zona {
+    position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    border: 2px dashed #f0d38c; background: rgba(240, 211, 140, 0.13); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+.mapa svg, .leyenda svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.leyenda { display: grid; margin-top: 8px; }
+.sitio { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--raya); }
+.sitio svg { flex: none; width: 26px; height: 26px; color: var(--oro); }
+.sitio strong { display: block; font-weight: 400; font-size: 18px; line-height: 1.2; }
+.sitio small { display: block; font-size: 14px; font-style: italic; color: var(--ceniza); }
+.sitio.activa { background: rgba(207, 174, 102, 0.13); }
+
+.via { margin-top: 16px; }
+.via h3 { font-size: 18px; font-weight: 600; }
+.via-donde { font-style: italic; color: var(--ceniza); }
+.via ul { list-style: none; margin-top: 4px; }
+.via li { position: relative; padding-left: 16px; margin-top: 7px; line-height: 1.45; overflow-wrap: break-word; }
+.via li::before { content: ""; position: absolute; left: 1px; top: 0.56em; width: 5px; height: 5px; background: var(--oro); transform: rotate(45deg); }
+.via li.sub { margin-left: 16px; color: var(--ceniza); }
+.via li.sub::before { background: none; border: 1px solid var(--oro); }
+
 .descripcion { white-space: pre-line; line-height: 1.55; margin-top: 6px; font-size: 18px; }
 .nota { margin-top: 8px; font-size: 15px; font-style: italic; color: var(--ceniza); }
 footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: italic; color: var(--ceniza); }
