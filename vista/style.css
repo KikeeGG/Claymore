@@ -49,7 +49,7 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 .app {
     width: min(100%, 560px); margin: 0 auto;
     /* abajo queda sitio para la barra */
-    padding: calc(14px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) 18px calc(96px + var(--pie));
 }
 
 /* ---------- Cabecera, pestañas y buscador ---------- */
@@ -204,7 +204,7 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 .copias h3 { margin-top: 18px; font-size: 19px; font-weight: 600; line-height: 1.4; color: var(--oro); }
 .copia {
     display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 4px; text-align: left;
-    border-bottom: 1px solid var(--raya); scroll-margin: calc(env(safe-area-inset-top) + clamp(230px, 40vh, 340px) + 12px) 0 90px;
+    border-bottom: 1px solid var(--raya); scroll-margin: calc(env(safe-area-inset-top) + clamp(230px, 40vh, 340px) + 12px) 0 calc(72px + var(--pie));
 }
 .copia b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
 button.copia b { border: 1.5px solid var(--oro); border-radius: 50%; }
@@ -223,14 +223,19 @@ button.copia b { border: 1.5px solid var(--oro); border-radius: 50%; }
 
 .descripcion { white-space: pre-line; line-height: 1.6; margin-top: 8px; font-size: 19px; }
 .nota { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ceniza); }
-footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: italic; color: var(--ceniza); }
+/* La dedicatoria va anclada abajo del todo; la barra se apoya encima */
+:root { --pie: calc(26px + env(safe-area-inset-bottom)); }
+footer {
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: var(--pie);
+    background: var(--noche); text-align: center; line-height: 26px; font-size: 15px; font-style: italic; color: var(--ceniza);
+}
 
 /* ---------- Barra de abajo: Objetos, Builds y Objetos clave ---------- */
 
 .barra {
-    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: var(--pie);
     display: grid;
-    padding: 0 max(0px, calc(50% - 280px)) env(safe-area-inset-bottom);
+    padding: 0 max(0px, calc(50% - 280px));
     border-top: 1px solid var(--linea); background: var(--noche);
 }
 .parte { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; font-size: 15px; color: var(--ceniza); }
