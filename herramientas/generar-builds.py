@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Genera builds.json: qué beneficia a cada tipo de build y dónde hay hojas de afilar.
+"""Genera modelo/datos/builds.json: qué beneficia a cada tipo de build y dónde hay hojas de afilar.
 
 Las listas de armaduras, talismanes, hechizos y lágrimas están escritas aquí a mano, revisadas
 una a una con sus descripciones y sus páginas de eldenring.wiki.gg. Solo entra lo que potencia
 la build: lo que únicamente protege de ese daño o estado se queda fuera.
 
-Las armas no están en la lista: la app las saca de armas.json (las que ya traen el daño o el
+Las armas no están en la lista: la app las saca de modelo/datos/armas.json (las que ya traen el daño o el
 estado) y de "afinables" (las que admiten afinidades).
 
 Cada objeto lleva una nota solo si su propio efecto no explica por qué está; si la nota está
@@ -13,10 +13,9 @@ vacía, la app enseña el efecto.
 
 Uso:  python3 herramientas/generar-builds.py   (después, generar-lugares.py)
 """
-import json, pathlib
-from comun import (bajar, cargar_textos, clave, contenidos, descripcion, guardar, identificadores, imagen_de, miniaturas)
+import json
+from comun import (DATOS, bajar, cargar_textos, clave, contenidos, descripcion, guardar, identificadores, imagen_de, miniaturas)
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
 REGULACION = ("https://raw.githubusercontent.com/ThomasJClark/elden-ring-weapon-calculator/"
               "master/public/regulation-vanilla-v1.17.js")
 AFILADORES = ["Whetstone Knife", "Red-Hot Whetblade", "Sanctified Whetblade", "Glintstone Whetblade",
@@ -24,7 +23,7 @@ AFILADORES = ["Whetstone Knife", "Red-Hot Whetblade", "Sanctified Whetblade", "G
 
 
 def fichas(seccion):
-    datos = json.loads((RAIZ / f"{seccion}.json").read_text(encoding="utf-8"))
+    datos = json.loads((DATOS / f"{seccion}.json").read_text(encoding="utf-8"))
     return datos.get("armas", datos.get("fichas"))
 
 
@@ -203,7 +202,7 @@ def main():
     if errores:
         raise SystemExit(f"Identificadores que no existen: {errores}")
 
-    guardar(RAIZ / "builds.json", {"v": 1, "builds": lista, "afinables": afinables(), "afiladores": afiladores()})
+    guardar(DATOS / "builds.json", {"v": 1, "builds": lista, "afinables": afinables(), "afiladores": afiladores()})
     for b in lista:
         print(f"{b['n']}: " + ", ".join(f"{len(b.get(s, {}))} {s}" for s in por_seccion))
 

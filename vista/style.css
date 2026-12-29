@@ -1,11 +1,11 @@
 /* Claymore · el menú de equipo de Elden Ring: líneas finas doradas y filas.
    Garamond para el logo, los títulos y los botones; Literata, más grande y abierta, para lo que hay que leer. */
 
-@font-face { font-family: "Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("fuentes/eb-garamond-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url("fuentes/eb-garamond-latin-400-italic.woff2") format("woff2"); }
-@font-face { font-family: "Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("fuentes/eb-garamond-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap; src: url("fuentes/literata-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Literata"; font-style: normal; font-weight: 600; font-display: swap; src: url("fuentes/literata-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("../recursos/fuentes/eb-garamond-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url("../recursos/fuentes/eb-garamond-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("../recursos/fuentes/eb-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap; src: url("../recursos/fuentes/literata-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-style: normal; font-weight: 600; font-display: swap; src: url("../recursos/fuentes/literata-latin-600-normal.woff2") format("woff2"); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {

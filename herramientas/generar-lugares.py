@@ -1,4 +1,4 @@
-"""Genera lugares.json: dónde se consigue cada objeto y en qué punto del mapa.
+"""Genera modelo/datos/lugares.json: dónde se consigue cada objeto y en qué punto del mapa.
 
 Las explicaciones salen del apartado "Acquisition" de eldenring.wiki.gg (CC BY-SA 4.0).
 Los nombres de sitios, personajes y objetos son los oficiales en español. El resto de cada
@@ -17,11 +17,11 @@ NOMBRES = ("PlaceName", "NpcName", "GoodsName", "MagicName", "AccessoryName", "P
 
 def fichas():
     for seccion in SECCIONES:
-        datos = json.loads((RAIZ / f"{seccion}.json").read_text(encoding="utf-8"))
+        datos = json.loads((comun.DATOS / f"{seccion}.json").read_text(encoding="utf-8"))
         extra = [datos["vial"]] if "vial" in datos else []
         for f in extra + datos.get("armas", datos.get("fichas")):
             yield seccion, f["id"], f.get("en") or f["n"]
-    for f in json.loads((RAIZ / "builds.json").read_text(encoding="utf-8"))["afiladores"]:
+    for f in json.loads((comun.DATOS / "builds.json").read_text(encoding="utf-8"))["afiladores"]:
         yield "afiladores", f["id"], f["en"]
 
 
@@ -298,7 +298,7 @@ if __name__ == "__main__":
         salida.setdefault(ident, salida[otra])
     for ident, lista in A_MANO.items():
         salida.setdefault(ident, lista)
-    comun.guardar(RAIZ / "lugares.json", {"v": 1, "lugares": usados, "objetos": salida})
+    comun.guardar(comun.DATOS / "lugares.json", {"v": 1, "lugares": usados, "objetos": salida})
 
     con_mapa = sum(any(e[3] for e in l) for l in salida.values())
     exactos = sum(any(e[3] and not e[4] for e in l) for l in salida.values())

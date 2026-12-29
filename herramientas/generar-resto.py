@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera armaduras.json, hechizos.json y talismanes.json.
+"""Genera (en modelo/datos/) armaduras.json, hechizos.json y talismanes.json.
 
 - Cifras, iconos y textos en inglés: https://eldenring.wiki.gg (CC BY-SA 4.0)
 - Cifras del juego base: parámetros del juego 1.10 recopilados en https://github.com/EldenRingDatabase/erdb.
@@ -12,7 +12,7 @@ lo dicen. La línea corta que trae el juego para cada armadura no es su efecto (
 Uso:  python3 herramientas/generar-resto.py
 """
 import json, pathlib
-from comun import (marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, dato, descripcion, guardar, imagen_de,
+from comun import (DATOS, marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, dato, descripcion, guardar, imagen_de,
                    identificadores, limpiar, miniaturas, numero, paginas_con, parametros, sin_enlaces, sin_sufijo)
 
 textos = cargar_textos()
@@ -157,7 +157,7 @@ for seccion, (crear, paginas) in SECCIONES.items():
         if url := urls.get(ficheros[titulo]):
             ficha["img"] = url
     lista = sorted(fichas.values(), key=lambda a: clave(a["n"]))
-    guardar(f"{seccion}.json", {"v": 1, "fichas": lista})
+    guardar(DATOS / f"{seccion}.json", {"v": 1, "fichas": lista})
 
     print(f"{seccion}: {len(lista)} ({sum('dlc' in a for a in lista)} del DLC)")
     for campo, etiqueta in (("img", "imagen"), ("txt", "descripción"), ("en", "nombre en español")):

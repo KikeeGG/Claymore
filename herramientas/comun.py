@@ -1,6 +1,8 @@
 """Funciones que comparten los generadores de datos."""
-import csv, functools, html, io, json, re, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
+import csv, functools, html, io, json, pathlib, re, time, unicodedata, urllib.error, urllib.parse, urllib.request, zipfile
 
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+DATOS = RAIZ / "modelo" / "datos"  # los .json que lee la app
 WIKI = "https://eldenring.wiki.gg/api.php?"
 TEXTOS = "https://raw.githubusercontent.com/elden-ring-data/msg/HEAD/{}/item.msgbnd.dcx.json"
 # Parámetros y nombres en inglés del juego 1.10 (anterior al DLC)

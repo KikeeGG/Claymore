@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera lagrimas.json: las lágrimas del vial de médika milagrosa.
+"""Genera modelo/datos/lagrimas.json: las lágrimas del vial de médika milagrosa.
 
 - Nombres y textos oficiales en español (juego base): https://github.com/elden-ring-data/msg
 - Iconos, duración, cifras y el DLC (en inglés): https://eldenring.wiki.gg (CC BY-SA 4.0)
@@ -8,10 +8,8 @@ Las cifras de cada lágrima están escritas aquí a mano a partir de su página 
 
 Uso:  python3 herramientas/generar-lagrimas.py   (después, generar-lugares.py)
 """
-import pathlib
-from comun import cargar_textos, clave, contenidos, dato, guardar, identificadores, imagen_de, miniaturas
+from comun import DATOS, cargar_textos, clave, contenidos, dato, guardar, identificadores, imagen_de, miniaturas
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
 # (página de la wiki, grupo, duración en segundos (0: al instante), cifra)
 # De tres hay dos ejemplares en el juego, y se pueden mezclar juntos.
@@ -93,7 +91,7 @@ def main():
         if url := urls.get(ficheros[ficha["id"]]):
             ficha["img"] = url
 
-    guardar(RAIZ / "lagrimas.json", {"v": 1, "vial": vial, "fichas": fichas})
+    guardar(DATOS / "lagrimas.json", {"v": 1, "vial": vial, "fichas": fichas})
     print(f"lágrimas: {len(fichas)} ({sum('dlc' in f for f in fichas)} del DLC)")
     print("   sin imagen:", [f["n"] for f in fichas if "img" not in f])
     print("   sin español y sin DLC:", [f["n"] for f in fichas if "dlc" in f and f["id"] in {clave(t) for t, *_ in BASE}])

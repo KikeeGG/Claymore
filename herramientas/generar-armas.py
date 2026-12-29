@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera armas.json juntando tres fuentes:
+"""Genera modelo/datos/armas.json juntando tres fuentes:
 
 - Requisitos, daño, escalado y efectos (incluye el DLC):
   https://github.com/ThomasJClark/elden-ring-weapon-calculator (MIT, (c) 2022 Tom Clark)
@@ -11,7 +11,7 @@ Uso:  python3 herramientas/generar-armas.py
 """
 import re
 
-from comun import (marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, descripcion, guardar, imagen_de, miniaturas,
+from comun import (DATOS, marcar, bajar, cambiado_despues, cargar_textos, clave, contenidos, descripcion, guardar, imagen_de, miniaturas,
                    identificadores, parametros, wiki)
 
 JUEGO = ("https://raw.githubusercontent.com/ThomasJClark/elden-ring-weapon-calculator/"
@@ -175,7 +175,7 @@ for nombre, arma in originales.items():
 lista.sort(key=lambda a: clave(a["n"]))
 for ficha in lista:
     marcar(ficha)
-guardar("armas.json", {"v": 2, "curvas": curvas, "armas": lista})
+guardar(DATOS / "armas.json", {"v": 2, "curvas": curvas, "armas": lista})
 
 print(f"{len(lista)} armas y escudos, {sum('dlc' in a for a in lista)} del DLC")
 for campo_, etiqueta in (("img", "imagen"), ("peso", "peso"), ("txt", "descripción"), ("es", "español")):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Genera el logo, los iconos (de la app y de la barra de abajo) y las pantallas de carga de iPhone a partir de herramientas/arte/.
+"""Genera el logo, los iconos (de la app y de la barra de abajo) y las pantallas de carga de iPhone a partir de herramientas/arte/
+y los deja en recursos/iconos/ y recursos/splash/.
 
 arte/claymore.png: icono del objeto Claymore de Dark Souls (FromSoftware / Bandai Namco),
                    tomado de github.com/SlendyMawn/DarkSoulsItemIcons
@@ -14,6 +15,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 ARTE = RAIZ / "herramientas" / "arte"
+ICONOS = RAIZ / "recursos" / "iconos"
 ORO = (201, 164, 92)
 FONDO_ICONO = (7, 6, 5)
 EJE = 89  # centro de la espada dentro del dibujo (la sombra del suelo la descentra)
@@ -66,18 +68,18 @@ def fundido(ancho, alto, borde):
 def main():
     espada = Image.open(ARTE / "claymore.png").convert("RGBA")
     for lado in (180, 192, 512):
-        icono(espada, lado).save(RAIZ / f"icon-{lado}.png", optimize=True)
+        icono(espada, lado).save(ICONOS / f"icon-{lado}.png", optimize=True)
     # La espada sola, para la cabecera de la app
-    ampliar(espada.crop(espada.getbbox()), 132).save(RAIZ / "logo.png", optimize=True)
+    ampliar(espada.crop(espada.getbbox()), 132).save(ICONOS / "logo.png", optimize=True)
 
     for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-armadura.png", 1.05)):
-        icono_barra(Image.open(ARTE / fichero).convert("RGBA"), brillo).save(RAIZ / f"barra-{parte}.png", optimize=True)
+        icono_barra(Image.open(ARTE / fichero).convert("RGBA"), brillo).save(ICONOS / f"barra-{parte}.png", optimize=True)
 
     foto = Image.open(ARTE / "portada.jpg").convert("RGB")
     centro = 367  # el asta del emblema
     foto = foto.crop((centro - 215, 0, centro + 215, 410))
     negro = foto.getpixel((2, 2))
-    (RAIZ / "splash").mkdir(exist_ok=True)
+    (RAIZ / "recursos" / "splash").mkdir(parents=True, exist_ok=True)
     for w, h, r in PANTALLAS:
         ancho, alto = w * r, h * r
         lienzo = Image.new("RGB", (ancho, alto), negro)
@@ -85,7 +87,7 @@ def main():
         grande = foto.resize((ancho_foto, round(foto.height * ancho_foto / foto.width)), Image.LANCZOS)
         lienzo.paste(grande, ((ancho - grande.width) // 2, (alto - grande.height) // 2),
                      fundido(*grande.size, ancho_foto // 12))
-        ruta = f"splash/splash-{ancho}x{alto}.png"
+        ruta = f"recursos/splash/splash-{ancho}x{alto}.png"
         # 256 colores bastan para oro sobre negro y el archivo pesa la tercera parte
         lienzo.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(RAIZ / ruta, optimize=True)
         print(f'    <link rel="apple-touch-startup-image" href="{ruta}" media="(device-width: {w}px) '

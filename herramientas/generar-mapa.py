@@ -21,7 +21,7 @@ def main():
         mapa = Image.open(io.BytesIO(comun.descargar(pagina["imageinfo"][0]["url"]))).convert("RGB")
         assert mapa.size == (ANCHO, ALTO), f"{fichero} mide {mapa.size}"
         medio = mapa.resize((ANCHO // 2, ALTO // 2), Image.LANCZOS)
-        carpeta = RAIZ / "mapa" / nombre
+        carpeta = RAIZ / "recursos" / "mapa" / nombre
         carpeta.mkdir(parents=True, exist_ok=True)
         for fila in range((medio.height + LADO - 1) // LADO):
             for columna in range((medio.width + LADO - 1) // LADO):
@@ -29,7 +29,7 @@ def main():
                 trozo = medio.crop((x, y, min(x + LADO, medio.width), min(y + LADO, medio.height)))
                 trozo.save(carpeta / f"{columna}_{fila}.webp", quality=68, method=6)
         mapa.resize((1024, round(ALTO * 1024 / ANCHO)), Image.LANCZOS).save(
-            RAIZ / "mapa" / f"{nombre}.webp", quality=72, method=6)
+            RAIZ / "recursos" / "mapa" / f"{nombre}.webp", quality=72, method=6)
         total = sum(f.stat().st_size for f in carpeta.iterdir())
         print(f"{nombre}: {len(list(carpeta.iterdir()))} trozos, {total // 1024} KB")
 
