@@ -58,6 +58,7 @@ async function iniciar() {
     });
 
     $("atras").addEventListener("click", volverALista);
+    $("marca").addEventListener("click", alInicio);
     window.addEventListener("popstate", mostrar);
     mostrar();
 

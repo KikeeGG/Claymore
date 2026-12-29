@@ -154,6 +154,22 @@ function mezclarOtraVez() {
     }
 }
 
+/* El nombre de arriba: la parte en la que se está, como recién abierta (primera pestaña, sin filtro ni búsqueda) */
+function alInicio() {
+    $("buscador").blur();
+    if (zona === "builds") {
+        elegida = builds.builds[0].id;
+        for (const b of builds.builds) posiciones[`builds/${b.id}`] = 0;
+    } else {
+        if (zona === "objetos") pestana = PESTANAS[0];
+        for (const id of zona === "objetos" ? PESTANAS : [zona]) {
+            Object.assign(SECCIONES[id], { consulta: "", categoria: "Todas", posicion: 0 });
+        }
+    }
+    history.replaceState(null, "", `#${zona === "builds" ? `builds/${elegida}` : inicioDe(zona)}`);
+    mostrar();
+}
+
 /* Barra de abajo: tocar la parte en la que se está lleva a su principio */
 function irA(parte) {
     if (parte !== zona) return cambiarSeccion(inicioDe(parte));

@@ -3,7 +3,7 @@
 ## Cómo trabajar
 - Cambios pequeños: probar solo lo que se toca. La batería completa, para cambios grandes (Kike: "tardas un montón").
 - Publicar es hacer push a main (GitHub Pages: https://kikeegg.github.io/Claymore/).
-- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=22 y claymore-estatico-v24). Más sencillo: subir a la vez el ?v= de todos los .js.
+- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=23 y claymore-estatico-v25). Más sencillo: subir a la vez el ?v= de todos los .js.
 
 ## Estructura
 - Referencia de estilo y estructura: KikeeGG/Ultraball.
@@ -33,6 +33,7 @@
 - En Builds no sale lo de las afinidades (hojas de afilar y armas que las admiten): pidió quitarlo. Las hojas siguen en Objetos clave.
 - Sin la nota "No salen las cosas que solo protegen..." al final de cada build. Kike va quitando textos explicativos: no añadir frases de ayuda que no pida.
 - "Para mi papá, de Kike" va anclado abajo del todo de la pantalla, bajo la barra, no al final del contenido.
+- Tocar CLAYMORE, en cualquier pantalla, deja la parte en la que se está (Objetos, Builds u Objetos clave) como recién abierta. La flecha de volver es un botón dorado y grande: pidió que destacara más.
 - La ficha de un objeto va sin pestañas ni buscador, y el mapa sin la frase "La marca señala el lugar...".
 - La página no se amplía con los dedos, solo el mapa. Splash con el emblema de Elden Ring; icono y cabecera con la Claymore de Dark Souls.
 - Si algo lo suelta un enemigo, el encabezado dice cuál (nombres y correcciones en herramientas/enemigos.json).
