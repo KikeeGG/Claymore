@@ -12,7 +12,8 @@ const NEGACION = { fis: "Físico", gol: "Golpe", cor: "Tajo", per: "Perforante",
 const RESISTENCIAS = { inm: "Inmunidad", rob: "Robustez", con: "Concentración", vit: "Vitalidad" };
 const CACHE_IMAGENES = "claymore-imagenes-v2";
 
-/* categorias: orden fijo; si no se indica, alfabético. consulta/categoria/posicion recuerdan cada pestaña */
+/* categorias: orden fijo; si no se indica, alfabético. consulta/categoria/posicion recuerdan cada pestaña;
+   mezcla es el orden al azar de "Todas" */
 const SECCIONES = {
     armas: { nombre: "Armas", buscar: "Arma o escudo..." },
     armaduras: { nombre: "Armaduras", buscar: "Pieza de armadura...", categorias: ["Cabeza", "Pecho", "Brazos", "Piernas"] },

@@ -19,6 +19,8 @@ La barra de abajo separa la app en tres partes:
 
 - **Objetos**: las pestañas de armas, armaduras, hechizos, talismanes y lágrimas del vial de médika milagrosa (con el
   propio vial). Las lágrimas del DLC van en inglés y sin mapa.
+  En "Todas" salen en un orden al azar, distinto cada vez que se abre la app; con un filtro o buscando, por orden
+  alfabético.
 - **Builds**: sangrado, sagrado, congelación, podredumbre, veneno, locura, sueño, muerte, fuego, rayo y magia. Cada una
   empieza con una build recomendada ya montada (origen, atributos a nivel 150, armas, armadura, talismanes,
   hechizos, lágrimas y cómo jugarla; toda del juego base) y después

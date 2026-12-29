@@ -45,5 +45,6 @@ async function cargar(id) {
         .map(a => ({ ...a, seccion: id, claves: [clave(a.n), clave(a.en || a.n)] }))
         /* numeric: la Esfera [10] va después de la [9] */
         .sort((a, b) => a.n.localeCompare(b.n, "es", { numeric: true }));
-    Object.assign(SECCIONES[id], { fichas, consulta: "", categoria: "Todas", posicion: 0 });
+    const mezcla = SECCIONES[id].parte ? null : barajar(fichas);
+    Object.assign(SECCIONES[id], { fichas, mezcla, consulta: "", categoria: "Todas", posicion: 0 });
 }

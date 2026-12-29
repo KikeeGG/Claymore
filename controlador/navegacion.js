@@ -141,6 +141,19 @@ function mostrar() {
     window.scrollTo(0, posiciones[pantalla] ?? 0);
 }
 
+/* El iPhone no siempre recarga la app al volver a abrirla, así que se vuelve a mezclar aquí.
+   Las listas que se quedaron a medias no se tocan, para no perder por dónde se iba. */
+function mezclarOtraVez() {
+    for (const id of PESTANAS) {
+        const s = SECCIONES[id];
+        const aLaVista = id === actual && zona === "objetos" && !enFicha;
+        const aMedias = aLaVista ? window.scrollY > 50 : s.posicion > 50 || (enFicha && id === actual);
+        if (aMedias) continue;
+        s.mezcla = barajar(s.fichas);
+        if (aLaVista) pintarLista();
+    }
+}
+
 /* Barra de abajo: tocar la parte en la que se está lleva a su principio */
 function irA(parte) {
     if (parte !== zona) return cambiarSeccion(inicioDe(parte));

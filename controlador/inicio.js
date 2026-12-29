@@ -63,6 +63,13 @@ async function iniciar() {
     window.addEventListener("popstate", mostrar);
     mostrar();
 
+    /* Volver a la app después de un minuto fuera cuenta como abrirla de nuevo */
+    let salida = 0;
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) salida = Date.now();
+        else if (salida && Date.now() - salida > 60000) mezclarOtraVez();
+    });
+
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./service-worker.js").catch(console.error);
     }
