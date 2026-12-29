@@ -258,6 +258,8 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 .plegado[open] summary::after { content: " ▴"; }
 .plegado h3 { margin: 20px 0 10px; font-size: 18px; font-weight: 600; }
 .bloque .rejilla { margin-top: 10px; }
+.montada h3 { margin: 22px 0 4px; font-size: 19px; font-weight: 600; }
+.resto { margin-top: 30px; text-align: center; color: var(--ceniza); }
 /* En una build las casillas tienen su altura real: si no, los atajos se quedan a medias (sobre todo en iPhone) */
 #zona .objeto { content-visibility: visible; }
 .sin-mejora { margin-top: 16px; text-align: center; }

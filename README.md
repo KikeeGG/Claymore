@@ -20,6 +20,8 @@ La barra de abajo separa la app en tres partes:
 - **Objetos**: las pestañas de armas, armaduras, hechizos, talismanes y lágrimas del vial de médika milagrosa (con el
   propio vial). Las lágrimas del DLC van en inglés y sin mapa.
 - **Builds**: sangrado, sagrado, congelación, podredumbre, veneno, locura, sueño, muerte, fuego, rayo y magia. Cada una
+  empieza con una build recomendada ya montada (origen, atributos a nivel 150, armas, armadura, talismanes,
+  hechizos, lágrimas y cómo jugarla; toda del juego base) y después
   reúne las armas y escudos que ya lo hacen, las que admiten la afinidad (y dónde está su hoja de afilar), y las
   armaduras, talismanes, hechizos y lágrimas que la potencian. Lo que solo protege de ese daño no se incluye.
 - **Objetos clave**: medallones, llaves, objetos de misión, esferas de vendedor y de piedras de forja, mejoras
@@ -70,7 +72,7 @@ Al cambiar un archivo de la app hay que subir su número `?v=` en `index.html` y
 | Archivo | Para qué sirve |
 |---|---|
 | `generar-armas.py`, `generar-resto.py` | Vuelven a generar los datos (`comun.py` es compartido) |
-| `generar-lagrimas.py`, `generar-builds.py` | Vuelven a generar `lagrimas.json` y `builds.json` (las listas de cada build están escritas a mano dentro). Después hay que pasar `generar-lugares.py` |
+| `generar-lagrimas.py`, `generar-builds.py` | Vuelven a generar `lagrimas.json` y `builds.json` (las listas y las builds recomendadas están escritas a mano dentro). Después hay que pasar `generar-lugares.py` |
 | `generar-claves.py` | Vuelve a generar `claves.json` (la lista de objetos de cada grupo está escrita a mano dentro). Después hay que pasar `generar-lugares.py` |
 | `efectos-armaduras.json` | Efecto real de las piezas de armadura que tienen alguno (lo usa `generar-resto.py`) |
 | `generar-lugares.py`, `generar-mapa.py` | Vuelven a generar `lugares.json` y `recursos/mapa/` (el segundo necesita Pillow) |

@@ -5,8 +5,8 @@ y los deja en recursos/iconos/ y recursos/splash/.
 arte/claymore.png: icono del objeto Claymore de Dark Souls (FromSoftware / Bandai Namco),
                    tomado de github.com/SlendyMawn/DarkSoulsItemIcons
 arte/portada.jpg:  imagen de Elden Ring para la pantalla de carga
-arte/barra-arma.png, barra-armadura.png, barra-uva.png: iconos del Espadón de la luna negra, del
-                   Casco de caballero y de la Uva Shabriri de Elden Ring (FromSoftware),
+arte/barra-arma.png, barra-llama.png, barra-uva.png: iconos del Espadón de la luna negra, de
+                   «Llama, dame fuerza» y de la Uva Shabriri de Elden Ring (FromSoftware),
                    tomados de https://eldenring.wiki.gg
 
 Necesita Pillow. Imprime las etiquetas <link rel="apple-touch-startup-image"> para index.html.
@@ -73,7 +73,7 @@ def main():
     # La espada sola, para la cabecera de la app
     ampliar(espada.crop(espada.getbbox()), 132).save(ICONOS / "logo.png", optimize=True)
 
-    for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-armadura.png", 1.05),
+    for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-llama.png", 1.0),
                                    ("claves", "barra-uva.png", 1.1)):
         icono_barra(Image.open(ARTE / fichero).convert("RGBA"), brillo).save(ICONOS / f"barra-{parte}.png", optimize=True)
 

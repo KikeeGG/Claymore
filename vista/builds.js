@@ -4,10 +4,34 @@
 
 /* ---------- Builds ---------- */
 
+/* La build ya montada: qué llevar puesto, con qué atributos y cómo jugarla */
+function pintarMontada(montada) {
+    const ficha = (seccion, id) => GRUPOS[seccion].fichas.find(f => f.id === id);
+    const grupo = (titulo, seccion, pares) => pares.length
+        ? [crear("h3", "", titulo), ...pares.map(([id, nota]) => linea(ficha(seccion, id), nota))]
+        : [];
+    const nombres = ["Vigor", "Mente", "Aguante", ...Object.values(ATRIBUTOS)];
+
+    return apartado("Build recomendada",
+        crear("p", "explica", montada.como),
+        crear("p", "nota", "Toca un objeto para ver dónde se consigue. Todo es del juego base."),
+        crear("h3", "", "Atributos (nivel 150)"),
+        crear("p", "nota", `Empieza con el origen ${montada.clase}.`),
+        filas(montada.atributos.map((valor, i) => [nombres[i], valor]), "dos"),
+        ...grupo("Mano derecha", "armas", [montada.derecha]),
+        ...grupo("Mano izquierda", "armas", montada.izquierda ? [montada.izquierda] : []),
+        ...grupo("Armadura", "armaduras", montada.armadura.map(id => [id, ficha("armaduras", id).c])),
+        ...grupo("Talismanes", "talismanes", montada.talismanes),
+        ...grupo("Hechizos y encantamientos", "hechizos", montada.hechizos),
+        ...grupo("Lágrimas del vial", "lagrimas", montada.lagrimas));
+}
+
 function pintarBuild(build) {
     const armas = armasDe(build);
     const notas = build.armas ?? {};
-    const partes = []; // [rótulo corto, sección]
+    const recomendada = pintarMontada(build.montada);
+    recomendada.classList.add("montada");
+    const partes = [["Recomendada", recomendada]]; // [rótulo corto, sección]
 
     const propias = armas.filter(a => !(a.id in notas));
     const sueltas = armas.filter(a => a.id in notas);
@@ -53,7 +77,9 @@ function pintarBuild(build) {
         crearBoton("", rotulo, () => seccion.scrollIntoView({ behavior: "smooth", block: "start" }))));
 
     const vista = crear("div");
-    vista.append(titular(build.n, build.frase), saltos, ...partes.map(([, seccion]) => seccion),
+    vista.append(titular(build.n, build.frase), saltos, recomendada,
+        crear("p", "explica resto", "Y aquí abajo, todo lo que mejora esta build, por si quieres cambiar algo."),
+        ...partes.slice(1).map(([, seccion]) => seccion),
         crear("p", "nota final", "No salen las cosas que solo protegen de este daño o estado."));
     return vista;
 }
