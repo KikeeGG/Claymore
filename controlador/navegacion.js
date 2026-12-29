@@ -2,15 +2,17 @@
 
 /* Controlador: qué pantalla toca y qué pasa al tocar cada cosa. */
 
-let actual = "armas";
-let zona = "objetos";
+let actual = "armas"; // la lista que se está mirando
+let pestana = "armas"; // la última pestaña de "Objetos", para volver a ella
+let zona = "inicio";
 
 let elegida = "sangrado"; // la build que se está mirando
 const vistas = {}; // pantallas de builds ya montadas
 const posiciones = {}; // y por dónde iba cada una
 
 /* ---------- Navegación ----------
-   La dirección es #seccion, #seccion/objeto o #builds/tipo, así funciona el gesto "atrás" del móvil. */
+   La dirección es #inicio (o nada), #seccion, #seccion/objeto o #builds/tipo, así funciona el gesto
+   "atrás" del móvil. */
 
 let volviendo = false;
 let enFicha = false;
@@ -18,9 +20,9 @@ let pantalla = ""; // la build que se está viendo
 
 /* Guarda por dónde iba la lista antes de salir de ella */
 function guardarPosicion() {
-    if (enFicha) return;
-    if (zona === "objetos") SECCIONES[actual].posicion = window.scrollY;
-    else posiciones[pantalla] = window.scrollY;
+    if (enFicha || zona === "inicio") return;
+    if (zona === "builds") posiciones[pantalla] = window.scrollY;
+    else SECCIONES[actual].posicion = window.scrollY;
 }
 
 function abrir(seccion, ficha) {
@@ -31,7 +33,7 @@ function abrir(seccion, ficha) {
     mostrar();
 }
 
-const inicioDe = parte => parte === "objetos" ? actual : parte;
+const inicioDe = parte => parte === "objetos" ? pestana : parte;
 
 function volverALista() {
     if (history.state?.desdeLista) {
@@ -74,6 +76,19 @@ function elegirBuild(id) {
     mostrar();
 }
 
+/* A qué parte de la app pertenece lo que dice la dirección */
+function parteDe(seccion, ficha) {
+    if (ficha) {
+        /* Una ficha se queda en la parte desde la que se abrió */
+        const desde = history.state?.zona;
+        if (desde && (desde !== "builds" || builds)) return desde;
+        if (seccion === "afiladores") return builds ? "builds" : "objetos";
+    }
+    if (seccion === "builds") return builds ? "builds" : "objetos";
+    if (Object.hasOwn(SECCIONES, seccion)) return SECCIONES[seccion].parte ?? "objetos";
+    return "inicio";
+}
+
 /* Pinta lo que diga la dirección */
 function mostrar() {
     volviendo = false;
@@ -81,13 +96,15 @@ function mostrar() {
     const grupo = Object.hasOwn(GRUPOS, seccion) ? GRUPOS[seccion] : undefined;
     const ficha = id ? grupo?.fichas?.find(a => a.id === id) : undefined;
 
-    /* Una ficha se queda en la parte desde la que se abrió */
-    const desde = history.state?.zona ?? (seccion === "afiladores" ? "builds" : "objetos");
-    zona = builds && (seccion === "builds" || (ficha && desde === "builds")) ? "builds" : "objetos";
-    if (zona === "objetos") actual = Object.hasOwn(SECCIONES, seccion) ? seccion : actual;
+    zona = parteDe(seccion, ficha);
     enFicha = Boolean(ficha);
+    const lista = zona === "objetos" || zona === "claves";
+    if (zona === "claves") actual = "claves";
+    if (zona === "objetos") {
+        if (PESTANAS.includes(seccion)) pestana = seccion;
+        actual = pestana;
+    }
 
-    const objetos = zona === "objetos";
     for (const boton of $("pestanas").children) {
         boton.classList.toggle("activa", boton.dataset.seccion === actual);
     }
@@ -95,12 +112,18 @@ function mostrar() {
         boton.classList.toggle("activa", boton.dataset.zona === zona);
         boton.setAttribute("aria-current", boton.dataset.zona === zona ? "page" : "false");
     }
-    $("pestanas").hidden = !objetos;
-    $("formulario").hidden = !objetos;
-    $("buscador").placeholder = SECCIONES[actual].buscar;
-    $("buscador").value = SECCIONES[actual].consulta;
-    $("listado").hidden = enFicha || !objetos;
-    $("zona").hidden = enFicha || objetos;
+    const inicio = zona === "inicio";
+    $("inicio").hidden = !inicio;
+    $("cabecera").hidden = inicio;
+    $("barra").hidden = inicio;
+    $("pestanas").hidden = zona !== "objetos";
+    $("formulario").hidden = !lista;
+    if (lista) {
+        $("buscador").placeholder = SECCIONES[actual].buscar;
+        $("buscador").value = SECCIONES[actual].consulta;
+    }
+    $("listado").hidden = enFicha || !lista;
+    $("zona").hidden = enFicha || zona !== "builds";
     $("ficha").hidden = !enFicha;
     $("atras").hidden = !enFicha;
     $("fondo").style.backgroundImage = ficha?.img ? `url("${ficha.img}")` : "";
@@ -111,21 +134,31 @@ function mostrar() {
         return;
     }
 
-    if (objetos) {
+    if (lista) {
         pintarCategorias();
         pintarLista();
         window.scrollTo(0, SECCIONES[actual].posicion);
         return;
     }
 
+    if (inicio) return window.scrollTo(0, 0);
+
     mostrarBuilds(id);
     pantalla = `builds/${elegida}`;
     window.scrollTo(0, posiciones[pantalla] ?? 0);
 }
 
-/* Barra de abajo: tocar la parte en la que se está lleva a su principio */
+/* Botones de inicio y de la barra: tocar la parte en la que se está lleva a su principio */
 function irA(parte) {
-    if (parte !== zona) return cambiarSeccion(inicioDe(parte));
-    if (enFicha) volverALista();
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    if (parte === zona) {
+        if (enFicha) volverALista();
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+    }
+    /* Entrar y salir del inicio deja rastro, para que "atrás" vuelva; entre las otras partes, no */
+    if (zona === "inicio" || parte === "inicio") {
+        guardarPosicion();
+        history.pushState(null, "", `#${inicioDe(parte)}`);
+        mostrar();
+    } else cambiarSeccion(inicioDe(parte));
 }

@@ -18,12 +18,22 @@ const SECCIONES = {
     armaduras: { nombre: "Armaduras", buscar: "Pieza de armadura...", categorias: ["Cabeza", "Pecho", "Brazos", "Piernas"] },
     hechizos: { nombre: "Hechizos", buscar: "Hechizo o encantamiento...", categorias: ["Hechicería", "Encantamiento"] },
     talismanes: { nombre: "Talismanes", buscar: "Talismán...", categorias: [] },
-    lagrimas: { nombre: "Lágrimas", buscar: "Lágrima del vial...", categorias: ["Vida y PC", "Atributos", "Ataque", "Defensa", "Otras"] }
+    lagrimas: { nombre: "Lágrimas", buscar: "Lágrima del vial...", categorias: ["Vida y PC", "Atributos", "Ataque", "Defensa", "Otras"] },
+    /* No es una pestaña más: es su propia parte de la app */
+    claves: { nombre: "Objetos clave", buscar: "Llave, medallón, esfera...", parte: "claves",
+        categorias: ["Medallones", "Llaves", "Misiones", "Vendedores", "Forja", "Mejoras", "Herramientas", "Runas", "Mapas", "Libros", "Recetas"] }
 };
 
 /* Lo que no sale en las pestañas pero también tiene ficha */
 const APARTE = { afiladores: {} };
 const GRUPOS = { ...SECCIONES, ...APARTE };
 
-/* Las dos partes de la barra de abajo */
-const ZONAS = { objetos: ["Objetos", "recursos/iconos/barra-objetos.png"], builds: ["Builds", "recursos/iconos/barra-builds.png"] };
+/* Las pestañas de la parte "Objetos" */
+const PESTANAS = Object.keys(SECCIONES).filter(id => !SECCIONES[id].parte);
+
+/* Las partes de la app: los botones de la pantalla de inicio y de la barra de abajo */
+const ZONAS = {
+    objetos: ["Objetos", "recursos/iconos/barra-objetos.png"],
+    builds: ["Builds", "recursos/iconos/barra-builds.png"],
+    claves: ["Objetos clave", "recursos/iconos/barra-claves.png"]
+};

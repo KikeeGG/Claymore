@@ -2,8 +2,8 @@
 
 Para mi papa, de Kike.
 
-Web app (HTML, CSS y JavaScript sin librerías) para consultar armas, armaduras, hechizos y talismanes de
-Elden Ring, pensada para el iPhone:
+Web app (HTML, CSS y JavaScript sin librerías) para consultar armas, armaduras, hechizos, talismanes y objetos
+clave de Elden Ring, pensada para el iPhone:
 se abre en Safari y se añade a la pantalla de inicio.
 
 Cada pestaña tiene buscador (en español o en inglés) y filtros. Cada ficha muestra la imagen, las cifras, el
@@ -15,13 +15,17 @@ lugar, lo marca en el mapa con un icono según el tipo de sitio: cueva, catacumb
 La marca señala el lugar, no el punto exacto del objeto; si solo se sabe la región, se dibuja una zona aproximada.
 El mapa no cubre las zonas del DLC.
 
-La barra de abajo separa la app en dos partes:
+La app abre en una pantalla de inicio con tres botones grandes, uno por parte. Dentro, la barra de abajo lleva a
+Inicio y a cada una:
 
 - **Objetos**: las pestañas de armas, armaduras, hechizos, talismanes y lágrimas del vial de médika milagrosa (con el
   propio vial). Las lágrimas del DLC van en inglés y sin mapa.
 - **Builds**: sangrado, sagrado, congelación, podredumbre, veneno, locura, sueño, muerte, fuego, rayo y magia. Cada una
   reúne las armas y escudos que ya lo hacen, las que admiten la afinidad (y dónde está su hoja de afilar), y las
   armaduras, talismanes, hechizos y lágrimas que la potencian. Lo que solo protege de ese daño no se incluye.
+- **Objetos clave**: medallones, llaves, objetos de misión, esferas de vendedor y de piedras de forja, mejoras
+  (semillas, lágrimas sagradas...), herramientas, runas, fragmentos de mapa, libros y recetas. Los del DLC llevan el
+  nombre y la descripción en inglés.
 
 ## Carpetas
 
@@ -37,7 +41,7 @@ modelo/               Qué datos hay y qué se calcula con ellos
   carga.js              carga de los datos
   busqueda.js           buscador
   calculos.js           poder de hechizo, armas de cada build, sitios del mapa
-  datos/                los .json (armas, armaduras, hechizos, talismanes, lágrimas, builds y lugares)
+  datos/                los .json (armas, armaduras, hechizos, talismanes, lágrimas, builds, lugares y claves)
 
 vista/                Lo que se ve
   style.css             estilos
@@ -68,6 +72,7 @@ Al cambiar un archivo de la app hay que subir su número `?v=` en `index.html` y
 |---|---|
 | `generar-armas.py`, `generar-resto.py` | Vuelven a generar los datos (`comun.py` es compartido) |
 | `generar-lagrimas.py`, `generar-builds.py` | Vuelven a generar `lagrimas.json` y `builds.json` (las listas de cada build están escritas a mano dentro). Después hay que pasar `generar-lugares.py` |
+| `generar-claves.py` | Vuelve a generar `claves.json` (la lista de objetos de cada grupo está escrita a mano dentro). Después hay que pasar `generar-lugares.py` |
 | `efectos-armaduras.json` | Efecto real de las piezas de armadura que tienen alguno (lo usa `generar-resto.py`) |
 | `generar-lugares.py`, `generar-mapa.py` | Vuelven a generar `lugares.json` y `recursos/mapa/` (el segundo necesita Pillow) |
 | `generar-arte.py`, `arte/` | Vuelve a generar el logo, los iconos y las pantallas de carga |

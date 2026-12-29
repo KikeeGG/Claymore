@@ -5,8 +5,9 @@ y los deja en recursos/iconos/ y recursos/splash/.
 arte/claymore.png: icono del objeto Claymore de Dark Souls (FromSoftware / Bandai Namco),
                    tomado de github.com/SlendyMawn/DarkSoulsItemIcons
 arte/portada.jpg:  imagen de Elden Ring para la pantalla de carga
-arte/barra-arma.png, barra-armadura.png: iconos del Espadón de la luna negra y del Casco de
-                   caballero de Elden Ring (FromSoftware), tomados de https://eldenring.wiki.gg
+arte/barra-arma.png, barra-llama.png, barra-uva.png: iconos del Espadón de la luna negra, de
+                   «Llama, dame fuerza» y de la Uva Shabriri de Elden Ring (FromSoftware),
+                   tomados de https://eldenring.wiki.gg. Salen en la pantalla de inicio y en la barra
 
 Necesita Pillow. Imprime las etiquetas <link rel="apple-touch-startup-image"> para index.html.
 """
@@ -45,7 +46,7 @@ def icono(espada, lado):
     return lienzo
 
 
-def icono_barra(dibujo, brillo=1.0, lado=96):
+def icono_barra(dibujo, brillo=1.0, lado=192):
     """El objeto recortado y centrado en un cuadrado, para que llene el hueco de la barra."""
     recorte = dibujo.crop(dibujo.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox())
     recorte.thumbnail((lado, lado), Image.LANCZOS)
@@ -72,7 +73,8 @@ def main():
     # La espada sola, para la cabecera de la app
     ampliar(espada.crop(espada.getbbox()), 132).save(ICONOS / "logo.png", optimize=True)
 
-    for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-armadura.png", 1.05)):
+    for parte, fichero, brillo in (("objetos", "barra-arma.png", 1.9), ("builds", "barra-llama.png", 1.0),
+                                   ("claves", "barra-uva.png", 1.1)):
         icono_barra(Image.open(ARTE / fichero).convert("RGBA"), brillo).save(ICONOS / f"barra-{parte}.png", optimize=True)
 
     foto = Image.open(ARTE / "portada.jpg").convert("RGB")

@@ -10,7 +10,7 @@ import comun
 import enemigos
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SECCIONES = ("armas", "armaduras", "hechizos", "talismanes", "lagrimas")
+SECCIONES = ("armas", "armaduras", "hechizos", "talismanes", "lagrimas", "claves")
 SUFIJOS = ("weapon", "spell", "sorcery", "incantation", "talisman", "armor")
 NOMBRES = ("PlaceName", "NpcName", "GoodsName", "MagicName", "AccessoryName", "ProtectorName", "WeaponName")
 
@@ -27,6 +27,9 @@ def fichas():
 
 def apartado(pagina):
     m = re.search(r"^==[^=\n]*?(?:\]\]|\s|==)\s*Acquisition[^\n]*==\s*$(.*?)(?=^==[^=]|\Z)", pagina, re.M | re.S | re.I)
+    if not m:
+        # Otras formas del mismo título: "=Acquisition=", "===Acquisition and use===", "Acquistion"
+        m = re.search(r"^=+[^=\n]*Acqui?s?[a-z]*tion[^=\n]*=+\s*$(.*?)(?=^=|^\|-\||^</tabber>|\Z)", pagina, re.M | re.S | re.I)
     texto = m.group(1).strip() if m else ""
     # Algunas páginas separan el juego actual de una versión de pruebas: vale la primera
     return re.sub(r"<tabber>\s*\|-\|\s*Retail\s*=(.*?)\|-\|.*?</tabber>", r"\1", texto, flags=re.S)
@@ -43,10 +46,26 @@ A_MANO["hechizos/placidusaxsruin"] = _a_mano("Canje",
     "Canjea el Recuerdo del señor dragón con la Lectora de Dedos Enia en la Mesa Redonda.", "Mesa Redonda")
 A_MANO["armaduras/cruciblehammerhelm"] = _a_mano("Lo suelta un enemigo",
     "Lo suelta la Caballera del crisol Devonia, justo al norte del lugar de gracia del este de las Ancient Ruins of Rauh, junto con su martillo.", "Ancient Ruins of Rauh, Land of the Tower", ("Crucible Knight Devonia",))
+A_MANO["claves/stoneswordkey"] = _a_mano("Botín y compra",
+    "Hay muchas repartidas por el mundo. Las Doncellas gemelas quiescentes de la Mesa Redonda venden hasta 3, a 4.000 runas cada una; "
+    "Parches vende 1 en la Cueva de Agualóbrega por 5.000, y el Comerciante solitario de la Península del Llanto también tiene. "
+    "Además se pueden elegir 2 como obsequio al crear el personaje.")
+A_MANO["claves/ritualpot"] = _a_mano("Botín y compra",
+    "Hay 10: Pidia, sirviente de los Caria, vende 1 por 1.500 runas y el Comerciante solitario de Montedrago otro por 3.000. "
+    "Los otros 8 están en las Ruinas de Laskyar, la Academia de Raya Lucaria, Tarroburgo (2), la Tumba al borde de Auriza (2) "
+    "y el Subsuelo de los marginados, entre otros sitios.")
 # Piezas que se consiguen igual que otra de su conjunto
 COPIAS = {
     "armaduras/veteranshelm": "armaduras/veteransarmor",
     "armaduras/noxgreaves": "armaduras/noxmonkarmor"
+}
+
+
+SIN_NOMBRE_OFICIAL = {
+    "Fortified Manor": "Mansión fortificada",
+    "Uhl Palace Ruins (North)": "Ruinas del palacio de Uhl (norte)",
+    "Isolated Merchant's Shack (Weeping Peninsula)": "Cabaña del comerciante solitario (Península del Llanto)",
+    "Isolated Merchant's Shack (Dragonbarrow)": "Cabaña del comerciante solitario (Montedrago)",
 }
 
 
@@ -59,7 +78,8 @@ def nombres_oficiales():
             otro = espanol.get(i)
             if nombre and otro and "%null%" not in (nombre, otro) and "[ERROR]" not in nombre:
                 pares.setdefault(comun.clave(nombre), otro.strip())
-    pares.setdefault(comun.clave("Fortified Manor"), "Mansión fortificada")
+    for ingles, nuestro in SIN_NOMBRE_OFICIAL.items():
+        pares.setdefault(comun.clave(ingles), nuestro)
     return pares
 
 
@@ -126,6 +146,36 @@ ORIGENES = {"Astrologer", "Bandit", "Confessor", "Hero", "Prisoner", "Prophet", 
 # Las páginas de las hojas de afilar no enlazan el sitio
 SITIOS_FIJOS = {"afiladores/redhotwhetblade": ["Redmane Castle"],
                 "afiladores/glintstonewhetblade": ["Academy of Raya Lucaria"]}
+# Objetos clave que se consiguen de un vendedor o personaje: dónde está, según su página de la wiki.
+# Los de "cerca" van además en APROXIMADOS y salen como zona
+DONDE_ESTA = {
+    "kalesbellbearing": ("Church of Elleh", False),
+    "nomadicmerchantsbellbearing1": ("Saintsbridge", True),
+    "nomadicmerchantsbellbearing2": ("Mistwood Outskirts", True),
+    "nomadicmerchantsbellbearing3": ("Coastal Cave", True),
+    "nomadicmerchantsbellbearing4": ("Castle Morne Rampart", True),
+    "nomadicmerchantsbellbearing6": ("Bellum Church", True),
+    "isolatedmerchantsbellbearing1": ("Isolated Merchant's Shack (Weeping Peninsula)", False),
+    "isolatedmerchantsbellbearing2": ("Academy of Raya Lucaria", True),
+    "isolatedmerchantsbellbearing3": ("Isolated Merchant's Shack (Dragonbarrow)", False),
+    "hermitmerchantsbellbearing1": ("Hermit Merchant's Shack", False),
+    "hermitmerchantsbellbearing3": ("Uhl Palace Ruins (North)", True),
+    "imprisonedmerchantsbellbearing": ("Mohgwyn Dynasty Mausoleum", True),
+    "pidiasbellbearing": ("Caria Manor", True),
+    "seluvissbellbearing": ("Seluvis's Rise", False),
+    "patchesbellbearing": ("Murkwater Cave", False),
+    "sellensbellbearing": ("Waypoint Ruins Cellar", False),
+    "dsbellbearing": ("Summonwater Village", True),
+    "bernahlsbellbearing": ("Warmaster's Shack", False),
+    "mirielsbellbearing": ("Church of Vows", False),
+    "gostocsbellbearing": ("Stormveil Castle", True),
+    "thopssbellbearing": ("Church of Irith", False),
+    "rogiersbellbearing": ("Stormveil Castle", True),
+    "blackguardsbellbearing": ("Boilprawn Shack", False),
+    "gowrysbellbearing": ("Gowry's Shack", False),
+}
+# "* [[Limgrave]] (Fort Haight West)": el sitio va entre paréntesis y sin enlace
+CABECERA_DE_SITIO = re.compile(r"^\*?\s*\[\[[^\]]*\]\]\s*\((.+)\)\s*$")
 
 # Grupo de marcadores de la wiki -> icono del mapa
 ICONOS = {"Cave": "cueva", "Catacombs": "catacumbas", "Hero'sGrave": "catacumbas", "Tunnels": "tunel",
@@ -152,7 +202,13 @@ def lugares_del_mapa(nombres):
             region = tipo.startswith("PlaceName") or tipo == "SubRegion"
             for m in marcas:
                 ingles = (m.get("article") or m.get("name") or "").split("|")[0]
-                if titulo == "Map:Item Location - Maps" or not ingles or "x" not in m:
+                if titulo == "Map:Item Location - Maps":
+                    # De esta capa solo interesa dónde está cada fragmento de mapa
+                    if "x" in m and m.get("name", "").startswith("Map: "):
+                        lugares[comun.clave(m["name"])] = ["subsuelo" if "caves" in grupo else "superficie", round(m["x"]),
+                            round(9119 - m["y"]), "airelibre", nombres.get(comun.clave(m["name"]), m["name"]), 0]
+                    continue
+                if not ingles or "x" not in m:
                     continue
                 icono = ICONOS.get(tipo)
                 if not icono and not region:
@@ -166,6 +222,9 @@ def lugares_del_mapa(nombres):
 
 def situar(entrada, lugares):
     """(clave del lugar, es aproximado). Solo se da por exacto lo que la explicación sitúa sin duda."""
+    pista = comun.clave(entrada["pista"] or "")
+    if pista in lugares and not lugares[pista][5]:
+        return pista, 0
     cabecera = [comun.clave(s) for s in entrada["sitios"]]
     primero = lugares.get(cabecera[0]) if cabecera else None
     if primero and not primero[5]:
@@ -184,7 +243,7 @@ def situar(entrada, lugares):
 
 # Restos de la wiki que no son parte de la explicación: enlaces a otros idiomas,
 # categorías, pies de foto y avisos de contenido sin usar
-RUIDO = re.compile(r"^[a-z]{2}:|^Category:|\.(?:png|jpe?g|webp)\s*\||^Unused Content$", re.I)
+RUIDO = re.compile(r"^[a-z]{2}:|^Category:|\.(?:png|jpe?g|webp)\s*(?:\||$)|^Unused Content$", re.I)
 
 CABECERA = re.compile(r"^\s*(?:;|\*)?\s*'''\s*([^'\n]+?)\s*:?\s*'''\s*:?(.*)$")
 
@@ -242,6 +301,9 @@ def main():
         if seccion == "lagrimas":
             leidas = [parte for e in leidas for parte in por_ejemplar(e)]
         for i, e in enumerate(leidas):
+            # A veces la explicación entera va en la misma línea que el encabezado
+            if seccion == "claves" and not e["lineas"] and re.search(r"[a-z]{3,} [a-z]{2,}", re.sub(r"\[\[[^\]]*\]\]", "", e["donde"])):
+                e = {"tipo": e["tipo"], "donde": "", "lineas": [(0, e["donde"].strip())]}
             lineas = []
             for nivel, cruda in e["lineas"]:
                 frase = enlaces(sin_marcas(cruda.replace("{{PAGENAME}}", titulo)), nombres)
@@ -257,10 +319,20 @@ def main():
             # "Profeta" o "Confesor" no son sitios: ya lo dice la frase
             sitios = [destino for destino, _ in enlazados if destino not in ORIGENES]
             sitios = sitios or SITIOS_FIJOS.get(f"{seccion}/{ident}", [])
-            if lineas or sitios:
+            pista = None
+            if seccion == "claves" and not sitios:
+                # El lugar de gracia de la cabecera solo sirve para marcar: la frase ya lo dice
+                primera = CABECERA_DE_SITIO.match(crudos[titulo].split("\n")[0].strip())
+                if ident in DONDE_ESTA:
+                    sitios = [DONDE_ESTA[ident][0]]
+                elif ident.startswith("map"):
+                    pista = titulo.replace("Map ", "Map: ", 1)
+                elif primera:
+                    pista = re.sub(r"\[\[([^\]|]*)(?:\|[^\]]*)?\]\]", r"\1", primera[1])
+            if lineas or sitios or pista:
                 clave, tipo = f"{seccion}/{ident}#{i}", e["tipo"] or tipo_por_texto(e["lineas"])
                 para_enemigos.append((clave, titulo, {"tipo": tipo, "lineas": e["lineas"]}))
-                lista.append({"clave": clave, "tipo": tipo, "sitios": sitios, "lineas": lineas,
+                lista.append({"clave": clave, "tipo": tipo, "sitios": sitios, "lineas": lineas, "pista": pista,
                               "enlaces": re.findall(r"\[\[([^\]|#]+)", " ".join(c for _, c in e["lineas"]))})
         objetos[f"{seccion}/{ident}"] = lista
     quien, tipos = enemigos.cargar(para_enemigos)
@@ -284,7 +356,7 @@ if __name__ == "__main__":
         entradas_ficha = []
         for e in lista:
             k, aproximado = situar(e, lugares)
-            if k and ident in APROXIMADOS:
+            if k and (ident in APROXIMADOS or DONDE_ESTA.get(ident.removeprefix("claves/"), ("", False))[1]):
                 aproximado = 1
             if k:
                 usados[k] = lugares[k][:5]
@@ -296,8 +368,7 @@ if __name__ == "__main__":
             salida[ident] = entradas_ficha
     for ident, otra in COPIAS.items():
         salida.setdefault(ident, salida[otra])
-    for ident, lista in A_MANO.items():
-        salida.setdefault(ident, lista)
+    salida.update(A_MANO)  # lo revisado a mano manda
     comun.guardar(comun.DATOS / "lugares.json", {"v": 1, "lugares": usados, "objetos": salida})
 
     con_mapa = sum(any(e[3] for e in l) for l in salida.values())

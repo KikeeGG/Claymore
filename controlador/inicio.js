@@ -16,18 +16,23 @@ async function iniciar() {
     $("estado").hidden = true;
     history.scrollRestoration = "manual";
 
-    $("barra").replaceChildren(...Object.entries(ZONAS).map(([parte, [nombre, dibujo]]) => {
-        const boton = crearBoton("parte", undefined, () => irA(parte));
+    /* Si las builds no han cargado, no se ofrecen */
+    const partes = Object.entries(ZONAS).filter(([parte]) => parte !== "builds" || builds);
+    const botonDeParte = clase => ([parte, [nombre, dibujo]]) => {
+        const boton = crearBoton(clase, undefined, () => irA(parte));
         boton.dataset.zona = parte;
         const icono = crear("img");
         icono.src = dibujo;
         icono.alt = "";
         boton.append(icono, crear("span", "", nombre));
         return boton;
-    }));
-    $("barra").hidden = !builds;
+    };
+    $("portada").replaceChildren(...partes.map(botonDeParte("puerta")));
+    $("barra").replaceChildren(...[["inicio", ["Inicio", "recursos/iconos/logo.png"]], ...partes].map(botonDeParte("parte")));
+    $("barra").style.gridTemplateColumns = `repeat(${partes.length + 1}, 1fr)`;
 
-    $("pestanas").replaceChildren(...Object.entries(SECCIONES).map(([id, s]) => {
+    $("pestanas").replaceChildren(...PESTANAS.map(id => {
+        const s = SECCIONES[id];
         const boton = crearBoton("pestana", s.nombre, () => {
             /* Tocar la pestaña en la que se está lleva al principio de su lista */
             if (id === actual && !enFicha) window.scrollTo({ top: 0, behavior: "smooth" });

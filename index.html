@@ -26,27 +26,34 @@
     <link rel="apple-touch-startup-image" href="recursos/splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="recursos/splash/splash-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="recursos/splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-    <link rel="stylesheet" href="vista/style.css?v=13">
+    <link rel="stylesheet" href="vista/style.css?v=14">
 </head>
 <body>
     <div class="fondo" id="fondo"></div>
 
     <main class="app">
-        <header class="cabecera">
+        <header class="cabecera" id="cabecera" hidden>
             <button type="button" class="atras" id="atras" aria-label="Volver a la lista" hidden>‹</button>
             <p class="marca"><img src="recursos/iconos/logo.png" alt="" width="39" height="52">CLAYMORE</p>
         </header>
 
-        <nav class="pestanas" id="pestanas" aria-label="Secciones"></nav>
+        <nav class="pestanas" id="pestanas" aria-label="Secciones" hidden></nav>
 
-        <form class="buscador" id="formulario" autocomplete="off">
+        <form class="buscador" id="formulario" autocomplete="off" hidden>
             <input id="buscador" type="search" placeholder="Buscar..." enterkeyhint="search"
                    autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Buscar">
         </form>
 
+        <!-- Pantalla de inicio: el logo y un botón grande para cada parte -->
+        <section class="inicio" id="inicio">
+            <img class="inicio-logo" src="recursos/iconos/logo.png" alt="" width="80" height="106">
+            <h1>CLAYMORE</h1>
+            <nav class="puertas" id="portada" aria-label="Partes de la app"></nav>
+        </section>
+
         <p class="estado" id="estado">Cargando...</p>
 
-        <section id="listado">
+        <section id="listado" hidden>
             <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
             <p class="contador" id="contador" aria-live="polite"></p>
             <div class="categorias" id="otras"></div>
@@ -63,17 +70,17 @@
     <nav class="barra" id="barra" aria-label="Partes de la app" hidden></nav>
 
     <!-- El orden importa: modelo, vista y controlador. inicio.js arranca la app y va el último. -->
-    <script src="modelo/config.js?v=12"></script>
-    <script src="modelo/carga.js?v=12"></script>
-    <script src="modelo/busqueda.js?v=12"></script>
-    <script src="modelo/calculos.js?v=12"></script>
-    <script src="vista/elementos.js?v=12"></script>
-    <script src="vista/piezas.js?v=12"></script>
-    <script src="vista/lista.js?v=12"></script>
-    <script src="vista/mapa.js?v=12"></script>
-    <script src="vista/fichas.js?v=12"></script>
-    <script src="vista/builds.js?v=12"></script>
-    <script src="controlador/navegacion.js?v=12"></script>
-    <script src="controlador/inicio.js?v=12"></script>
+    <script src="modelo/config.js?v=13"></script>
+    <script src="modelo/carga.js?v=13"></script>
+    <script src="modelo/busqueda.js?v=13"></script>
+    <script src="modelo/calculos.js?v=13"></script>
+    <script src="vista/elementos.js?v=13"></script>
+    <script src="vista/piezas.js?v=13"></script>
+    <script src="vista/lista.js?v=13"></script>
+    <script src="vista/mapa.js?v=13"></script>
+    <script src="vista/fichas.js?v=13"></script>
+    <script src="vista/builds.js?v=13"></script>
+    <script src="controlador/navegacion.js?v=13"></script>
+    <script src="controlador/inicio.js?v=13"></script>
 </body>
 </html>

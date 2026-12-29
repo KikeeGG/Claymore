@@ -124,7 +124,7 @@ function fichaTalisman(talisman) {
 
 const PINTAR = {
     armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman,
-    lagrimas: fichaLagrima, afiladores: fichaAfilador
+    lagrimas: fichaLagrima, afiladores: fichaAfilador, claves: fichaClave
 };
 
 /* ---------- Fichas de las lágrimas y de las hojas de afilar ---------- */
@@ -146,8 +146,22 @@ function fichaAfilador(objeto) {
     return fichaObjeto(objeto, "Para cambiar la afinidad de las armas");
 }
 
-function fichaObjeto(objeto, tipo) {
+/* Los objetos clave: medallones, llaves, esferas, objetos de misión... */
+function fichaClave(objeto) {
+    const piezas = fichaObjeto(objeto, TIPO_DE_CLAVE[objeto.c], "Para qué sirve");
+    /* Del DLC no hay textos oficiales en el proyecto: van en inglés */
+    if (objeto.dlc) for (const p of piezas) p.querySelector?.(".descripcion")?.setAttribute("lang", "en");
+    return piezas;
+}
+
+const TIPO_DE_CLAVE = {
+    Medallones: "Parte de medallón", Llaves: "Llave", Misiones: "Objeto de misión", Vendedores: "Esfera de vendedor",
+    Forja: "Esfera de piedras de forja", Mejoras: "Mejora del personaje", Herramientas: "Herramienta", Runas: "Runa",
+    Mapas: "Fragmento de mapa", Libros: "Libro", Recetas: "Libro de recetas"
+};
+
+function fichaObjeto(objeto, tipo, titulo = "Efecto") {
     const piezas = [cabecera(objeto, tipo)];
-    if (objeto.ef) piezas.push(texto("Efecto", objeto.ef));
+    if (objeto.ef) piezas.push(texto(titulo, objeto.ef));
     return [...piezas, ...dondeConseguirlo(objeto), ...descripcion(objeto)];
 }
