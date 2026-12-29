@@ -15,8 +15,7 @@ lugar, lo marca en el mapa con un icono según el tipo de sitio: cueva, catacumb
 La marca señala el lugar, no el punto exacto del objeto; si solo se sabe la región, se dibuja una zona aproximada.
 El mapa no cubre las zonas del DLC.
 
-La app abre en una pantalla de inicio con tres botones grandes, uno por parte. Dentro, la barra de abajo lleva a
-Inicio y a cada una:
+La barra de abajo separa la app en tres partes:
 
 - **Objetos**: las pestañas de armas, armaduras, hechizos, talismanes y lágrimas del vial de médika milagrosa (con el
   propio vial). Las lágrimas del DLC van en inglés y sin mapa.

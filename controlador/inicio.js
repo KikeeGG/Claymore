@@ -18,18 +18,17 @@ async function iniciar() {
 
     /* Si las builds no han cargado, no se ofrecen */
     const partes = Object.entries(ZONAS).filter(([parte]) => parte !== "builds" || builds);
-    const botonDeParte = clase => ([parte, [nombre, dibujo]]) => {
-        const boton = crearBoton(clase, undefined, () => irA(parte));
+    $("barra").replaceChildren(...partes.map(([parte, [nombre, dibujo]]) => {
+        const boton = crearBoton("parte", undefined, () => irA(parte));
         boton.dataset.zona = parte;
         const icono = crear("img");
         icono.src = dibujo;
         icono.alt = "";
         boton.append(icono, crear("span", "", nombre));
         return boton;
-    };
-    $("portada").replaceChildren(...partes.map(botonDeParte("puerta")));
-    $("barra").replaceChildren(...[["inicio", ["Inicio", "recursos/iconos/logo.png"]], ...partes].map(botonDeParte("parte")));
-    $("barra").style.gridTemplateColumns = `repeat(${partes.length + 1}, 1fr)`;
+    }));
+    $("barra").style.gridTemplateColumns = `repeat(${partes.length}, 1fr)`;
+    $("barra").hidden = false;
 
     $("pestanas").replaceChildren(...PESTANAS.map(id => {
         const s = SECCIONES[id];

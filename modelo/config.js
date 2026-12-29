@@ -31,7 +31,7 @@ const GRUPOS = { ...SECCIONES, ...APARTE };
 /* Las pestañas de la parte "Objetos" */
 const PESTANAS = Object.keys(SECCIONES).filter(id => !SECCIONES[id].parte);
 
-/* Las partes de la app: los botones de la pantalla de inicio y de la barra de abajo */
+/* Las partes de la barra de abajo */
 const ZONAS = {
     objetos: ["Objetos", "recursos/iconos/barra-objetos.png"],
     builds: ["Builds", "recursos/iconos/barra-builds.png"],

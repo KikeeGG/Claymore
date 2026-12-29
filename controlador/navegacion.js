@@ -4,15 +4,14 @@
 
 let actual = "armas"; // la lista que se está mirando
 let pestana = "armas"; // la última pestaña de "Objetos", para volver a ella
-let zona = "inicio";
+let zona = "objetos";
 
 let elegida = "sangrado"; // la build que se está mirando
 const vistas = {}; // pantallas de builds ya montadas
 const posiciones = {}; // y por dónde iba cada una
 
 /* ---------- Navegación ----------
-   La dirección es #inicio (o nada), #seccion, #seccion/objeto o #builds/tipo, así funciona el gesto
-   "atrás" del móvil. */
+   La dirección es #seccion, #seccion/objeto o #builds/tipo, así funciona el gesto "atrás" del móvil. */
 
 let volviendo = false;
 let enFicha = false;
@@ -20,7 +19,7 @@ let pantalla = ""; // la build que se está viendo
 
 /* Guarda por dónde iba la lista antes de salir de ella */
 function guardarPosicion() {
-    if (enFicha || zona === "inicio") return;
+    if (enFicha) return;
     if (zona === "builds") posiciones[pantalla] = window.scrollY;
     else SECCIONES[actual].posicion = window.scrollY;
 }
@@ -86,7 +85,7 @@ function parteDe(seccion, ficha) {
     }
     if (seccion === "builds") return builds ? "builds" : "objetos";
     if (Object.hasOwn(SECCIONES, seccion)) return SECCIONES[seccion].parte ?? "objetos";
-    return "inicio";
+    return "objetos";
 }
 
 /* Pinta lo que diga la dirección */
@@ -112,10 +111,6 @@ function mostrar() {
         boton.classList.toggle("activa", boton.dataset.zona === zona);
         boton.setAttribute("aria-current", boton.dataset.zona === zona ? "page" : "false");
     }
-    const inicio = zona === "inicio";
-    $("inicio").hidden = !inicio;
-    $("cabecera").hidden = inicio;
-    $("barra").hidden = inicio;
     $("pestanas").hidden = zona !== "objetos";
     $("formulario").hidden = !lista;
     if (lista) {
@@ -141,24 +136,14 @@ function mostrar() {
         return;
     }
 
-    if (inicio) return window.scrollTo(0, 0);
-
     mostrarBuilds(id);
     pantalla = `builds/${elegida}`;
     window.scrollTo(0, posiciones[pantalla] ?? 0);
 }
 
-/* Botones de inicio y de la barra: tocar la parte en la que se está lleva a su principio */
+/* Barra de abajo: tocar la parte en la que se está lleva a su principio */
 function irA(parte) {
-    if (parte === zona) {
-        if (enFicha) volverALista();
-        else window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-    }
-    /* Entrar y salir del inicio deja rastro, para que "atrás" vuelva; entre las otras partes, no */
-    if (zona === "inicio" || parte === "inicio") {
-        guardarPosicion();
-        history.pushState(null, "", `#${inicioDe(parte)}`);
-        mostrar();
-    } else cambiarSeccion(inicioDe(parte));
+    if (parte !== zona) return cambiarSeccion(inicioDe(parte));
+    if (enFicha) volverALista();
+    else window.scrollTo({ top: 0, behavior: "smooth" });
 }
