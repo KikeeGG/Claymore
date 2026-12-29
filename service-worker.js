@@ -2,17 +2,17 @@
 
 /* Archivos de la app: red primero y, si no hay red, caché. Imágenes y trozos de mapa ya vistos: caché primero. */
 
-const ESTATICO = "claymore-estatico-v19";
+const ESTATICO = "claymore-estatico-v20";
 const IMAGENES = "claymore-imagenes-v2";
 const MAPA = "claymore-mapa-v1"; // si se regeneran los trozos, subir el número
 const VISTAS_MAPA = ["recursos/mapa/superficie.webp", "recursos/mapa/subsuelo.webp"];
 const MAX_IMAGENES = 120; // pocas: el navegador reserva mucho espacio por cada imagen de otra web
 const ESPERA_RED_MS = 3000; // con mala cobertura se usa la copia guardada en vez de esperar
-const ARCHIVOS = ["./", "index.html", "manifest.json", "vista/style.css?v=17",
-    "modelo/config.js?v=17", "modelo/carga.js?v=17", "modelo/busqueda.js?v=17", "modelo/calculos.js?v=17",
-    "vista/elementos.js?v=17", "vista/piezas.js?v=17", "vista/lista.js?v=17",
-    "vista/mapa.js?v=17", "vista/fichas.js?v=17", "vista/builds.js?v=17",
-    "controlador/navegacion.js?v=17", "controlador/inicio.js?v=17",
+const ARCHIVOS = ["./", "index.html", "manifest.json", "vista/style.css?v=18",
+    "modelo/config.js?v=18", "modelo/carga.js?v=18", "modelo/busqueda.js?v=18", "modelo/calculos.js?v=18",
+    "vista/elementos.js?v=18", "vista/piezas.js?v=18", "vista/lista.js?v=18",
+    "vista/mapa.js?v=18", "vista/fichas.js?v=18", "vista/builds.js?v=18",
+    "controlador/navegacion.js?v=18", "controlador/inicio.js?v=18",
     "modelo/datos/armas.json", "modelo/datos/armaduras.json", "modelo/datos/hechizos.json",
     "modelo/datos/talismanes.json", "modelo/datos/lugares.json", "modelo/datos/builds.json", "modelo/datos/lagrimas.json",
     "modelo/datos/claves.json",

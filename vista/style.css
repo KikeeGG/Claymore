@@ -228,9 +228,6 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 .titular h1 { font-weight: 400; font-size: 31px; line-height: 1.1; }
 .titular p { font-size: 17px; color: var(--ceniza); line-height: 1.55; }
 
-.saltos { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-.saltos button { min-height: 44px; padding: 0 10px; color: var(--oro); text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 5px; }
-.bloque { scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
 
 .linea {
     display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left;
@@ -260,7 +257,7 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 .bloque .rejilla { margin-top: 10px; }
 .montada h3 { margin: 22px 0 4px; font-size: 19px; font-weight: 600; }
 .resto { margin-top: 30px; text-align: center; color: var(--ceniza); }
-/* En una build las casillas tienen su altura real: si no, los atajos se quedan a medias (sobre todo en iPhone) */
+/* En una build las casillas tienen su altura real: así al volver se cae en el mismo sitio */
 #zona .objeto { content-visibility: visible; }
 .sin-mejora { margin-top: 16px; text-align: center; }
 .final { margin-top: 26px; text-align: center; }

@@ -14,7 +14,6 @@ function pintarMontada(montada) {
 
     return apartado("Build recomendada",
         crear("p", "explica", montada.como),
-        crear("p", "nota", "Toca un objeto para ver dónde se consigue. Todo es del juego base."),
         crear("h3", "", "Atributos (nivel 150)"),
         crear("p", "nota", `Empieza con el origen ${montada.clase}.`),
         filas(montada.atributos.map((valor, i) => [nombres[i], valor]), "dos"),
@@ -31,7 +30,7 @@ function pintarBuild(build) {
     const notas = build.armas ?? {};
     const recomendada = pintarMontada(build.montada);
     recomendada.classList.add("montada");
-    const partes = [["Recomendada", recomendada]]; // [rótulo corto, sección]
+    const partes = []; // las listas completas
 
     const propias = armas.filter(a => !(a.id in notas));
     const sueltas = armas.filter(a => a.id in notas);
@@ -41,7 +40,7 @@ function pintarBuild(build) {
             seccion.append(crear("p", "nota", "Ya lo hacen de serie."), cuadricula("armas", propias));
         }
         seccion.append(...sueltas.map(a => linea(a, notas[a.id])));
-        partes.push([`Armas ${armas.length}`, seccion]);
+        partes.push(seccion);
     }
 
     if (build.afinidad) {
@@ -62,24 +61,20 @@ function pintarBuild(build) {
                 [crear("h3", "", tipo), cuadricula("armas", otras.filter(a => a.c === tipo))]));
         });
         seccion.append(plegado);
-        partes.push(["Con afinidad", seccion]);
+        partes.push(seccion);
     }
 
-    for (const [grupo, titulo, rotulo] of [["armaduras", "Armaduras", "Armaduras"], ["talismanes", "Talismanes", "Talismanes"],
-        ["hechizos", "Hechizos y encantamientos", "Hechizos"], ["lagrimas", "Lágrimas del vial", "Lágrimas"]]) {
+    for (const [grupo, titulo] of [["armaduras", "Armaduras"], ["talismanes", "Talismanes"],
+        ["hechizos", "Hechizos y encantamientos"], ["lagrimas", "Lágrimas del vial"]]) {
         const lista = GRUPOS[grupo].fichas.filter(f => f.id in build[grupo]);
         if (!lista.length) continue;
-        partes.push([`${rotulo} ${lista.length}`, apartado(titulo, ...lista.map(f => linea(f, build[grupo][f.id])))]);
+        partes.push(apartado(titulo, ...lista.map(f => linea(f, build[grupo][f.id]))));
     }
 
-    const saltos = crear("div", "saltos");
-    saltos.append(...partes.map(([rotulo, seccion]) =>
-        crearBoton("", rotulo, () => seccion.scrollIntoView({ behavior: "smooth", block: "start" }))));
-
     const vista = crear("div");
-    vista.append(titular(build.n, build.frase), saltos, recomendada,
+    vista.append(titular(build.n, build.frase), recomendada,
         crear("p", "explica resto", "Y aquí abajo, todo lo que mejora esta build, por si quieres cambiar algo."),
-        ...partes.slice(1).map(([, seccion]) => seccion),
+        ...partes,
         crear("p", "nota final", "No salen las cosas que solo protegen de este daño o estado."));
     return vista;
 }
