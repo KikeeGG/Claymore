@@ -21,8 +21,6 @@ def fichas():
         extra = [datos["vial"]] if "vial" in datos else []
         for f in extra + datos.get("armas", datos.get("fichas")):
             yield seccion, f["id"], f.get("en") or f["n"]
-    for f in json.loads((comun.DATOS / "builds.json").read_text(encoding="utf-8"))["afiladores"]:
-        yield "afiladores", f["id"], f["en"]
 
 
 def apartado(pagina):
@@ -144,8 +142,8 @@ ORIGENES = {"Astrologer", "Bandit", "Confessor", "Hero", "Prisoner", "Prophet", 
             "Warrior", "Wretch"}
 
 # Las páginas de las hojas de afilar no enlazan el sitio
-SITIOS_FIJOS = {"afiladores/redhotwhetblade": ["Redmane Castle"],
-                "afiladores/glintstonewhetblade": ["Academy of Raya Lucaria"]}
+SITIOS_FIJOS = {"claves/redhotwhetblade": ["Redmane Castle"],
+                "claves/glintstonewhetblade": ["Academy of Raya Lucaria"]}
 # Objetos clave que se consiguen de un vendedor o personaje: dónde está, según su página de la wiki.
 # Los de "cerca" van además en APROXIMADOS y salen como zona
 DONDE_ESTA = {

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Genera modelo/datos/builds.json: qué beneficia a cada tipo de build y dónde hay hojas de afilar.
+"""Genera modelo/datos/builds.json: qué beneficia a cada tipo de build.
 
 Las listas de armaduras, talismanes, hechizos y lágrimas están escritas aquí a mano, revisadas
 una a una con sus descripciones y sus páginas de eldenring.wiki.gg. Solo entra lo que potencia
 la build: lo que únicamente protege de ese daño o estado se queda fuera.
 
 Las armas no están en la lista: la app las saca de modelo/datos/armas.json (las que ya traen el daño o el
-estado) y de "afinables" (las que admiten afinidades).
+estado).
 
 Cada objeto lleva una nota solo si su propio efecto no explica por qué está; si la nota está
 vacía, la app enseña el efecto.
@@ -14,12 +14,7 @@ vacía, la app enseña el efecto.
 Uso:  python3 herramientas/generar-builds.py   (después, generar-lugares.py)
 """
 import json
-from comun import (DATOS, bajar, cargar_textos, clave, contenidos, descripcion, guardar, identificadores, imagen_de, miniaturas)
-
-REGULACION = ("https://raw.githubusercontent.com/ThomasJClark/elden-ring-weapon-calculator/"
-              "master/public/regulation-vanilla-v1.17.js")
-AFILADORES = ["Whetstone Knife", "Red-Hot Whetblade", "Sanctified Whetblade", "Glintstone Whetblade",
-              "Black Whetblade"]
+from comun import DATOS, guardar
 
 
 def fichas(seccion):
@@ -54,7 +49,7 @@ MAGICAS_DE_FE = "glintstonebreath smaragsglintstonebreath dragonice borealissmis
 
 def builds(hechicerias):
     return [
-        {"id": "sangrado", "n": "Sangrado", "estado": "7", "afinidad": ["sangrienta", "blackwhetblade"],
+        {"id": "sangrado", "n": "Sangrado", "estado": "7",
          "frase": "Cada golpe acumula hemorragia; al llenarse la barra, el enemigo pierde de golpe parte de su vida.",
          "armaduras": {"whitemask": "", **ARCANO_PIEZAS,
                        "alberichsrobe": "Refuerza las hechicerías de espinas, que hacen sangrar",
@@ -65,7 +60,7 @@ def builds(hechicerias):
                               "briarsofpunishment furiousbladeofansbach"),
          "lagrimas": {"thornycrackedtear": GOLPES, "dexterityknotcrystaltear":
                       "Muchas armas de sangrado son de destreza (katanas, dagas, garras)"}},
-        {"id": "sagrado", "n": "Sagrado", "dano": "4", "afinidad": ["sagrada", "sanctifiedwhetblade"],
+        {"id": "sagrado", "n": "Sagrado", "dano": "4",
          "frase": "Daño sagrado: castiga a los que viven en la muerte.",
          "armaduras": {"radiantgoldmask": "", "circletoflight": "Potencia la luz de Miquella y sube la fe",
                        **FE_PIEZAS},
@@ -76,7 +71,7 @@ def builds(hechicerias):
                               "watchfulspirit"),
          "lagrimas": {"holyshroudingcrackedtear": "", "faithknotcrystaltear": FE}},
         {"id": "congelacion", "n": "Congelación", "estado": "8",
-         "afinidad": ["de congelación", "glintstonewhetblade"],
+        
          "frase": "Al llenarse la barra, el enemigo pierde vida de golpe y durante un rato recibe más daño.",
          "armaduras": {"snowwitchhat": ""},
          "talismanes": {},
@@ -91,7 +86,7 @@ def builds(hechicerias):
          "talismanes": {"kindredofrotsexultation": "", "outergodheirloom": ARCANO_ARMA},
          "hechizos": sin_nota("scarletaeonia rottenbreath ekzykessdecay rottenbutterflies pestthreadspears"),
          "lagrimas": {"thornycrackedtear": GOLPES}},
-        {"id": "veneno", "n": "Veneno", "estado": "5", "afinidad": ["venenosa", "blackwhetblade"],
+        {"id": "veneno", "n": "Veneno", "estado": "5",
          "frase": "El veneno quita vida poco a poco mientras el enemigo sigue luchando.",
          "armaduras": {"mushroomcrown": "", **ARCANO_PIEZAS},
          "talismanes": {"kindredofrotsexultation": "", "outergodheirloom": ARCANO_ARMA},
@@ -117,7 +112,7 @@ def builds(hechicerias):
          "talismanes": {},
          "hechizos": sin_nota("fiasmist deathlightning"),
          "lagrimas": {}},
-        {"id": "fuego", "n": "Fuego", "dano": "2", "afinidad": ["ígnea o llameante", "redhotwhetblade"],
+        {"id": "fuego", "n": "Fuego", "dano": "2",
          "frase": "Daño de fuego: bueno contra la carne, los árboles y lo que arde.",
          "armaduras": {"wingedserpenthelm": "Potencia las habilidades de los Caballeros del Fuego",
                        "fireknightarmor": "Potencia los encantamientos de la llama de Messmer",
@@ -135,7 +130,7 @@ def builds(hechicerias):
                               "rainoffire furiousbladeofansbach"),
          "lagrimas": {"flameshroudingcrackedtear": "", "faithknotcrystaltear": FE,
                       "oilsoakedtear": "Empapa de aceite a los enemigos cercanos (y a ti): el fuego les hace más daño"}},
-        {"id": "rayo", "n": "Rayo", "dano": "3", "afinidad": ["fulgurante", "sanctifiedwhetblade"],
+        {"id": "rayo", "n": "Rayo", "dano": "3",
          "frase": "Daño de rayo: bueno contra dragones, armaduras de metal y enemigos mojados.",
          "armaduras": {i: "Potencia el culto del dragón antiguo de la capital (rayo)" for i in
                        "deathknighthelm deathknightarmor deathknightgauntlets deathknightgreaves".split()},
@@ -146,7 +141,7 @@ def builds(hechicerias):
                               "deathlightning electrocharge knightslightningspear baylesflamelightning "
                               "baylestyranny"),
          "lagrimas": {"lightningshroudingcrackedtear": "", "faithknotcrystaltear": FE}},
-        {"id": "magia", "n": "Magia", "dano": "1", "afinidad": ["mágica", "glintstonewhetblade"],
+        {"id": "magia", "n": "Magia", "dano": "1",
          "frase": "Daño mágico: hechicerías y armas que tiran de la inteligencia.",
          "armaduras": {**sin_nota(CORONAS),
                        "azursglintstonecrown": "Potencia los hechizos de la corriente primigenia de Azur",
@@ -366,32 +361,6 @@ def comprobar(lista, por_ficha):
         raise SystemExit("\n".join(errores))
 
 
-def afinables():
-    """Identificadores de las armas que admiten cambiar de afinidad."""
-    juego = bajar(REGULACION)
-    nombres = {a["weaponName"] for a in juego["weapons"] if a.get("affinityId", -1) > 0}  # -1: arma única
-    ids = sorted(a["id"] for a in fichas("armas") if (a.get("en") or a["n"]) in nombres)
-    print(f"armas con afinidades: {len(ids)} de {len(nombres)} en el juego")
-    return ids
-
-
-def afiladores():
-    textos = cargar_textos()
-    es = textos["spaes"]
-    ids = identificadores(textos, "GoodsName")
-    paginas = contenidos(AFILADORES)
-    urls = miniaturas(imagen_de(paginas[t]) for t in AFILADORES)
-    salida = []
-    for titulo in AFILADORES:
-        i = ids[clave(titulo)]
-        ficha = {"id": clave(titulo), "n": es["GoodsName"][i].strip(), "en": titulo,
-                 "txt": es["GoodsCaption"][i].strip(), "es": 1, "ef": es["GoodsInfo"][i].strip(), "efes": 1}
-        if url := urls.get(imagen_de(paginas[titulo])):
-            ficha["img"] = url
-        salida.append(ficha)
-    return salida
-
-
 def main():
     por_seccion = {s: {f["id"] for f in fichas(s)} for s in ("armas", "armaduras", "talismanes", "hechizos",
                                                              "lagrimas")}
@@ -408,7 +377,7 @@ def main():
         b["montada"] = MONTADAS[b["id"]]
     comprobar(lista, {s: {f["id"]: f for f in fichas(s)} for s in por_seccion})
 
-    guardar(DATOS / "builds.json", {"v": 1, "builds": lista, "afinables": afinables(), "afiladores": afiladores()})
+    guardar(DATOS / "builds.json", {"v": 1, "builds": lista})
     for b in lista:
         print(f"{b['n']}: " + ", ".join(f"{len(b.get(s, {}))} {s}" for s in por_seccion))
 

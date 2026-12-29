@@ -124,10 +124,10 @@ function fichaTalisman(talisman) {
 
 const PINTAR = {
     armas: fichaArma, armaduras: fichaArmadura, hechizos: fichaHechizo, talismanes: fichaTalisman,
-    lagrimas: fichaLagrima, afiladores: fichaAfilador, claves: fichaClave
+    lagrimas: fichaLagrima, claves: fichaClave
 };
 
-/* ---------- Fichas de las lágrimas y de las hojas de afilar ---------- */
+/* ---------- Fichas de las lágrimas y los objetos clave ---------- */
 
 const duracion = s => s === null ? "Hasta que mueres" : s === 0 ? "Al instante" : s % 60 ? `${s} segundos` : `${s / 60} minutos`;
 
@@ -140,10 +140,6 @@ function fichaLagrima(lagrima) {
     if (lagrima.copias) efecto.append(crear("p", "nota", "En el juego hay dos: puedes mezclar las dos a la vez."));
 
     return [cabecera(lagrima, "Lágrima de cristal"), efecto, ...dondeConseguirlo(lagrima), ...descripcion(lagrima)];
-}
-
-function fichaAfilador(objeto) {
-    return fichaObjeto(objeto, "Para cambiar la afinidad de las armas");
 }
 
 /* Los objetos clave: medallones, llaves, esferas, objetos de misión... */

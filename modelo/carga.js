@@ -22,9 +22,7 @@ async function cargarBuilds() {
     try {
         const respuesta = await fetch("modelo/datos/builds.json");
         if (!respuesta.ok) throw new Error(`builds.json: ${respuesta.status}`);
-        const datos = await respuesta.json();
-        APARTE.afiladores.fichas = datos.afiladores.map(f => ({ ...f, seccion: "afiladores" }));
-        builds = { ...datos, afinables: new Set(datos.afinables) };
+        builds = await respuesta.json();
     } catch (error) {
         console.error(error);
     }

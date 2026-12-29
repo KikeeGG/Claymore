@@ -25,10 +25,6 @@ const SECCIONES = {
         categorias: ["Medallones", "Llaves", "Misiones", "Vendedores", "Forja", "Mejoras", "Herramientas", "Runas", "Mapas", "Libros", "Recetas"] }
 };
 
-/* Lo que no sale en las pestañas pero también tiene ficha */
-const APARTE = { afiladores: {} };
-const GRUPOS = { ...SECCIONES, ...APARTE };
-
 /* Las pestañas de la parte "Objetos" */
 const PESTANAS = Object.keys(SECCIONES).filter(id => !SECCIONES[id].parte);
 

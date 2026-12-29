@@ -81,7 +81,6 @@ function parteDe(seccion, ficha) {
         /* Una ficha se queda en la parte desde la que se abrió */
         const desde = history.state?.zona;
         if (desde && (desde !== "builds" || builds)) return desde;
-        if (seccion === "afiladores") return builds ? "builds" : "objetos";
     }
     if (seccion === "builds") return builds ? "builds" : "objetos";
     if (Object.hasOwn(SECCIONES, seccion)) return SECCIONES[seccion].parte ?? "objetos";
@@ -92,7 +91,7 @@ function parteDe(seccion, ficha) {
 function mostrar() {
     volviendo = false;
     const [seccion, id] = location.hash.slice(1).split("/");
-    const grupo = Object.hasOwn(GRUPOS, seccion) ? GRUPOS[seccion] : undefined;
+    const grupo = Object.hasOwn(SECCIONES, seccion) ? SECCIONES[seccion] : undefined;
     const ficha = id ? grupo?.fichas?.find(a => a.id === id) : undefined;
 
     zona = parteDe(seccion, ficha);

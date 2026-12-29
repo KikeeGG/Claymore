@@ -245,15 +245,6 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 .dlc { font-size: 13px; color: var(--oro); }
 
 .explica { margin: 4px 0; font-size: 18px; line-height: 1.55; }
-.plegado { margin-top: 12px; }
-.plegado summary {
-    min-height: 44px; padding: 10px 14px; border: 1px solid var(--linea); background: var(--hondo);
-    text-align: center; cursor: pointer; list-style: none;
-}
-.plegado summary::-webkit-details-marker { display: none; }
-.plegado summary::after { content: " ▾"; color: var(--oro); }
-.plegado[open] summary::after { content: " ▴"; }
-.plegado h3 { margin: 20px 0 10px; font-size: 18px; font-weight: 600; }
 .bloque .rejilla { margin-top: 10px; }
 .montada h3 { margin: 22px 0 4px; font-size: 19px; font-weight: 600; }
 .repertorio { margin-top: 44px; text-align: center; }
@@ -261,4 +252,3 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 /* En una build las casillas tienen su altura real: así al volver se cae en el mismo sitio */
 #zona .objeto { content-visibility: visible; }
 .sin-mejora { margin-top: 16px; text-align: center; }
-.final { margin-top: 26px; text-align: center; }

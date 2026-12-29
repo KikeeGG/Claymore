@@ -6,7 +6,7 @@
 
 /* La build ya montada: qué llevar puesto, con qué atributos y cómo jugarla */
 function pintarMontada(montada) {
-    const ficha = (seccion, id) => GRUPOS[seccion].fichas.find(f => f.id === id);
+    const ficha = (seccion, id) => SECCIONES[seccion].fichas.find(f => f.id === id);
     const grupo = (titulo, seccion, pares) => pares.length
         ? [crear("h3", "", titulo), ...pares.map(([id, nota]) => linea(ficha(seccion, id), nota))]
         : [];
@@ -43,30 +43,9 @@ function pintarBuild(build) {
         partes.push(seccion);
     }
 
-    if (build.afinidad) {
-        const [nombre, hoja] = build.afinidad;
-        const otras = SECCIONES.armas.fichas.filter(a => builds.afinables.has(a.id) && !armas.includes(a));
-        const herramientas = ["whetstoneknife", hoja].map(id => APARTE.afiladores.fichas.find(f => f.id === id));
-        const seccion = apartado("Se lo puedes poner",
-            crear("p", "explica", `Con estas dos cosas, en un lugar de gracia, puedes dar afinidad ${nombre} a muchas armas.`),
-            ...herramientas.map(h => linea(h, h.ef)));
-
-        /* Son más de doscientas: van plegadas y ordenadas por tipo, y se montan al abrirlas */
-        const plegado = crear("details", "plegado");
-        plegado.append(crear("summary", "", `Ver las ${otras.length} armas que admiten la afinidad`));
-        plegado.addEventListener("toggle", () => {
-            if (!plegado.open || plegado.childElementCount > 1) return;
-            const tipos = [...new Set(otras.map(a => a.c))].sort((a, b) => a.localeCompare(b, "es"));
-            plegado.append(...tipos.flatMap(tipo =>
-                [crear("h3", "", tipo), cuadricula("armas", otras.filter(a => a.c === tipo))]));
-        });
-        seccion.append(plegado);
-        partes.push(seccion);
-    }
-
     for (const [grupo, titulo] of [["armaduras", "Armaduras"], ["talismanes", "Talismanes"],
         ["hechizos", "Hechizos y encantamientos"], ["lagrimas", "Lágrimas del vial"]]) {
-        const lista = GRUPOS[grupo].fichas.filter(f => f.id in build[grupo]);
+        const lista = SECCIONES[grupo].fichas.filter(f => f.id in build[grupo]);
         if (!lista.length) continue;
         partes.push(apartado(titulo, ...lista.map(f => linea(f, build[grupo][f.id]))));
     }
@@ -78,8 +57,7 @@ function pintarBuild(build) {
     const vista = crear("div");
     vista.append(titular(build.n, build.frase), recomendada,
         repertorio,
-        ...partes,
-        crear("p", "nota final", "No salen las cosas que solo protegen de este daño o estado."));
+        ...partes);
     return vista;
 }
 

@@ -24,7 +24,7 @@ La barra de abajo separa la app en tres partes:
 - **Builds**: sangrado, sagrado, congelación, podredumbre, veneno, locura, sueño, muerte, fuego, rayo y magia. Cada una
   empieza con una build recomendada ya montada (origen, atributos a nivel 150, armas, armadura, talismanes,
   hechizos, lágrimas y cómo jugarla; toda del juego base) y después
-  reúne las armas y escudos que ya lo hacen, las que admiten la afinidad (y dónde está su hoja de afilar), y las
+  reúne las armas y escudos que ya lo hacen y las
   armaduras, talismanes, hechizos y lágrimas que la potencian. Lo que solo protege de ese daño no se incluye.
 - **Objetos clave**: medallones, llaves, objetos de misión, esferas de vendedor y de piedras de forja, mejoras
   (semillas, lágrimas sagradas...), herramientas, runas, fragmentos de mapa, libros y recetas. Los del DLC llevan el
