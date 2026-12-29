@@ -237,7 +237,7 @@ function dondeConseguirlo(ficha) {
     const seccion = apartado("Dónde se consigue");
 
     const marcas = marcasDe(entradas);
-    if (marcas.length) seccion.append(...crearMapa(marcas), crear("p", "nota", "La marca señala el lugar, no el punto exacto del objeto."));
+    if (marcas.length) seccion.append(...crearMapa(marcas));
 
     for (const [tipo, donde, lineas, , , enemigos] of entradas) {
         const via = crear("div", "via");

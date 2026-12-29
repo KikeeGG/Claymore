@@ -111,8 +111,9 @@ function mostrar() {
         boton.classList.toggle("activa", boton.dataset.zona === zona);
         boton.setAttribute("aria-current", boton.dataset.zona === zona ? "page" : "false");
     }
-    $("pestanas").hidden = zona !== "objetos";
-    $("formulario").hidden = !lista;
+    /* La ficha va limpia: sin pestañas ni buscador */
+    $("pestanas").hidden = zona !== "objetos" || enFicha;
+    $("formulario").hidden = !lista || enFicha;
     if (lista) {
         $("buscador").placeholder = SECCIONES[actual].buscar;
         $("buscador").value = SECCIONES[actual].consulta;

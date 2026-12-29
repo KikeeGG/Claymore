@@ -34,8 +34,7 @@ async function iniciar() {
         const s = SECCIONES[id];
         const boton = crearBoton("pestana", s.nombre, () => {
             /* Tocar la pestaña en la que se está lleva al principio de su lista */
-            if (id === actual && !enFicha) window.scrollTo({ top: 0, behavior: "smooth" });
-            else if (id === actual) volverALista();
+            if (id === actual) window.scrollTo({ top: 0, behavior: "smooth" });
             else cambiarSeccion(id);
         });
         boton.dataset.seccion = id;
@@ -46,16 +45,15 @@ async function iniciar() {
         const s = SECCIONES[actual];
         s.consulta = $("buscador").value;
         s.posicion = 0;
-        if (enFicha) volverALista();
-        else pintarLista();
+        pintarLista();
     });
 
     $("formulario").addEventListener("submit", event => {
         event.preventDefault();
         const s = SECCIONES[actual];
         const consulta = clave(s.consulta);
-        const [primera] = consulta ? coincidencias(actual, consulta, enFicha ? "Todas" : s.categoria) : [];
-        if (primera && !enFicha) abrir(actual, primera);
+        const [primera] = consulta ? coincidencias(actual, consulta, s.categoria) : [];
+        if (primera) abrir(actual, primera);
         else $("buscador").blur();
     });
 
