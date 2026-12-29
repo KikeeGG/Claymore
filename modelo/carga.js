@@ -6,12 +6,19 @@
 let curvas = {};
 let builds = null;
 let lugares = { lugares: {}, objetos: {} };
+let copias = {}; // objetos de los que hay varios, con la posición de cada uno
 
 /* Si falla, la app funciona igual, sin el apartado de dónde se consigue */
 async function cargarLugares() {
     try {
         const respuesta = await fetch("modelo/datos/lugares.json");
         if (respuesta.ok) lugares = await respuesta.json();
+    } catch (error) {
+        console.error(error);
+    }
+    try {
+        const respuesta = await fetch("modelo/datos/copias.json");
+        if (respuesta.ok) copias = await respuesta.json();
     } catch (error) {
         console.error(error);
     }

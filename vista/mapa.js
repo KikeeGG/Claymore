@@ -41,8 +41,9 @@ function icono(tipo) {
 const porcentaje = (valor, total) => `${valor / total * 100}%`;
 
 /* marcas: [{ capa, x, y, tipo, nombre, aproximada }]. Se arrastra con el dedo como cualquier zona con scroll
-   y se amplía pellizcando o con + y − */
-function crearMapa(marcas) {
+   y se amplía pellizcando o con + y −. Con alPulsar van numeradas (marca.numero): el mapa empieza entero,
+   para verlas todas, y la leyenda la pone quien lo pide */
+function crearMapa(marcas, alPulsar) {
     const vista = crear("div", "mapa-vista");
     const lienzo = crear("div", "mapa-lienzo");
     vista.append(lienzo);
@@ -50,7 +51,8 @@ function crearMapa(marcas) {
     vista.setAttribute("role", "group");
     vista.setAttribute("aria-label", "Mapa");
 
-    let elegida = marcas[0];
+    let elegida = alPulsar ? null : marcas[0];
+    let pedida = marcas[0].capa; // la capa que toca enseñar
     let escala = 0;
     let capa = "";
     const trozos = new Set();
@@ -91,15 +93,19 @@ function crearMapa(marcas) {
     }
 
     function pintarCapa() {
-        if (capa === elegida.capa) return;
-        capa = elegida.capa;
+        if (capa === pedida) return;
+        capa = pedida;
         trozos.clear();
         lienzo.style.backgroundImage = `url("recursos/mapa/${capa}.webp")`;
         lienzo.replaceChildren(...marcas.filter(m => m.capa === capa).flatMap(marca => {
             const en = { left: porcentaje(marca.x, MAPA.ancho), top: porcentaje(marca.y, MAPA.alto) };
-            const pin = crearBoton("pin", undefined, () => elegir(marca));
+            const pin = crearBoton(alPulsar ? "punto" : "pin", marca.numero, () => {
+                elegir(marca);
+                alPulsar?.(marca);
+            });
             pin.setAttribute("aria-label", marca.nombre);
-            pin.append(icono(marca.tipo));
+            if (marca === elegida) pin.classList.add("activa");
+            if (!alPulsar) pin.append(icono(marca.tipo));
             Object.assign(pin.style, en);
             marca.pin = pin;
             if (!marca.aproximada) return [pin];
@@ -129,23 +135,49 @@ function crearMapa(marcas) {
     function zoom(paso) {
         const izquierda = vista.scrollLeft / escala, arriba = vista.scrollTop / escala;
         const ancho = vista.clientWidth / escala, alto = vista.clientHeight / escala;
-        const aLaVista = elegida.capa === capa && elegida.x >= izquierda && elegida.x <= izquierda + ancho
+        const aLaVista = elegida && elegida.capa === capa && elegida.x >= izquierda && elegida.x <= izquierda + ancho
             && elegida.y >= arriba && elegida.y <= arriba + alto;
-        const centro = alMinimo() || aLaVista ? [elegida.x, elegida.y] : [izquierda + ancho / 2, arriba + alto / 2];
+        const centro = elegida && (alMinimo() || aLaVista) ? [elegida.x, elegida.y] : [izquierda + ancho / 2, arriba + alto / 2];
         const pasos = [minima(), ...ZOOMS];
         const destino = paso > 0 ? pasos.find(n => n > escala * 1.01) : pasos.reverse().find(n => n < escala * 0.99);
         colocar(...centro, destino ?? escala);
     }
 
+    function senalar() {
+        for (const m of marcas) {
+            m.boton.classList.toggle("activa", m === elegida);
+            m.boton.setAttribute("aria-pressed", m === elegida);
+            m.pin?.classList.toggle("activa", m === elegida);
+        }
+        for (const b of capas.children) b.setAttribute("aria-pressed", b.dataset.capa === pedida);
+    }
+
     function elegir(marca) {
         elegida = marca;
+        pedida = marca.capa;
         pintarCapa();
         colocar(marca.x, marca.y, !escala || alMinimo() ? ZOOMS[1] : escala);
-        for (const m of marcas) {
-            m.boton.classList.toggle("activa", m === marca);
-            m.boton.setAttribute("aria-pressed", m === marca);
-            m.pin?.classList.toggle("activa", m === marca);
-        }
+        senalar();
+    }
+
+    /* La capa entera, sin ninguna marca elegida */
+    function verCapa(nueva) {
+        elegida = null;
+        pedida = nueva;
+        pintarCapa();
+        colocar(MAPA.ancho / 2, MAPA.alto / 2, minima());
+        senalar();
+    }
+
+    /* Con marcas en las dos capas, se puede pasar de una a otra */
+    const capas = crear("div", "mapa-capas");
+    const hay = alPulsar ? Object.keys(CAPAS).filter(c => marcas.some(m => m.capa === c)) : [];
+    if (hay.length > 1) {
+        capas.append(...hay.map(c => {
+            const boton = crearBoton("", CAPAS[c], () => verCapa(c));
+            boton.dataset.capa = c;
+            return boton;
+        }));
     }
 
     const menos = crearBoton("", "−", () => zoom(-1));
@@ -156,7 +188,7 @@ function crearMapa(marcas) {
     zooms.append(mas, menos);
 
     const leyenda = crear("div", "leyenda");
-    leyenda.append(...marcas.map(marca => {
+    if (!alPulsar) leyenda.append(...marcas.map(marca => {
         const textos = crear("span");
         const detalle = [SITIOS[marca.tipo][0], CAPAS[marca.capa].toLowerCase()];
         if (marca.aproximada) detalle.push("zona aproximada");
@@ -214,12 +246,44 @@ function crearMapa(marcas) {
     new ResizeObserver(() => {
         if (!vista.clientWidth || vista.clientWidth === ancho) return;
         ancho = vista.clientWidth;
-        elegir(elegida);
+        if (elegida) elegir(elegida);
+        else verCapa(pedida);
     }).observe(vista);
 
     const caja = crear("div", "mapa");
     caja.append(vista, zooms);
-    return [caja, leyenda];
+    if (capas.children.length) caja.append(capas);
+    return alPulsar ? [caja, elegir] : [caja, leyenda];
+}
+
+/* Objetos de los que hay varios (semillas, lágrimas...): un número en el mapa por cada sitio y la misma
+   lista numerada debajo. El mapa se queda arriba mientras se recorre la lista */
+function variasCopias({ nota, copias }) {
+    const piezas = [];
+    if (nota) piezas.push(crear("p", "via-donde", nota));
+    const marcas = [];
+    const filas = [];
+    let region = "";
+    let elegir;
+    for (const { r, t, p, n } of copias) {
+        if (r !== region) filas.push(crear("h3", "", region = r));
+        const marca = p && { capa: p[0], x: p[1], y: p[2], numero: String(marcas.length + 1), nombre: t };
+        const fila = p ? crearBoton("copia", undefined, () => elegir(marca)) : crear("div", "copia");
+        fila.append(crear("b", "", marca ? marca.numero : ""), crear("span", "", n > 1 ? `${t} (hay ${n})` : t));
+        if (marca) {
+            marca.nombre = `${marca.numero}. ${t}`;
+            marca.boton = fila;
+            marcas.push(marca);
+        }
+        filas.push(fila);
+    }
+    const [mapa, alElegir] = crearMapa(marcas, marca => marca.boton.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    elegir = alElegir;
+    mapa.classList.add("fijo");
+    const lista = crear("div", "copias");
+    lista.append(...filas);
+    piezas.push(mapa, lista);
+    return piezas;
 }
 
 /* "Lo suelta un enemigo" pasa a decir cuál, cuando la wiki lo dice */
@@ -231,6 +295,12 @@ function encabezado(tipo, enemigos = []) {
 }
 
 function dondeConseguirlo(ficha) {
+    const varias = copias[`${ficha.seccion}/${ficha.id}`];
+    if (varias) {
+        const caja = apartado("Dónde se consigue");
+        caja.append(...variasCopias(varias));
+        return [caja];
+    }
     const entradas = lugares.objetos[`${ficha.seccion}/${ficha.id}`];
     if (!entradas) return [];
     const nombrado = t => t.replaceAll("@", ficha.n);

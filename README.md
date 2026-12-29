@@ -44,7 +44,7 @@ modelo/               Qué datos hay y qué se calcula con ellos
   carga.js              carga de los datos
   busqueda.js           buscador
   calculos.js           poder de hechizo, armas de cada build, sitios del mapa
-  datos/                los .json (armas, armaduras, hechizos, talismanes, lágrimas, builds, lugares y claves)
+  datos/                los .json (armas, armaduras, hechizos, talismanes, lágrimas, builds, lugares, claves y copias)
 
 vista/                Lo que se ve
   style.css             estilos
