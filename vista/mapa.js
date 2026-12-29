@@ -265,11 +265,11 @@ function variasCopias({ nota, copias }) {
     const filas = [];
     let region = "";
     let elegir;
-    for (const { r, t, p, n } of copias) {
+    for (const { r, t, p } of copias) {
         if (r !== region) filas.push(crear("h3", "", region = r));
         const marca = p && { capa: p[0], x: p[1], y: p[2], numero: String(marcas.length + 1), nombre: t };
         const fila = p ? crearBoton("copia", undefined, () => elegir(marca)) : crear("div", "copia");
-        fila.append(crear("b", "", marca ? marca.numero : ""), crear("span", "", n > 1 ? `${t} (hay ${n})` : t));
+        fila.append(crear("b", "", marca ? marca.numero : ""), crear("span", "", t));
         if (marca) {
             marca.nombre = `${marca.numero}. ${t}`;
             marca.boton = fila;

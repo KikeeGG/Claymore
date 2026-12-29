@@ -3,7 +3,7 @@
 ## Cómo trabajar
 - Cambios pequeños: probar solo lo que se toca. La batería completa, para cambios grandes (Kike: "tardas un montón").
 - Publicar es hacer push a main (GitHub Pages: https://kikeegg.github.io/Claymore/).
-- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=23 y claymore-estatico-v25). Más sencillo: subir a la vez el ?v= de todos los .js.
+- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=24 y claymore-estatico-v26). Más sencillo: subir a la vez el ?v= de todos los .js.
 
 ## Estructura
 - Referencia de estilo y estructura: KikeeGG/Ultraball.

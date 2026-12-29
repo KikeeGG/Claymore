@@ -64,6 +64,12 @@ SIN_NOMBRE_OFICIAL = {
     "Uhl Palace Ruins (North)": "Ruinas del palacio de Uhl (norte)",
     "Isolated Merchant's Shack (Weeping Peninsula)": "Cabaña del comerciante solitario (Península del Llanto)",
     "Isolated Merchant's Shack (Dragonbarrow)": "Cabaña del comerciante solitario (Montedrago)",
+    "Artist's Shack (Liurnia)": "Cabaña del artista (Liurnia)",
+    "Highway Lookout Tower (Altus Plateau)": "Atalaya de la calzada (Meseta Altus)",
+    "Highway Lookout Tower (Liurnia)": "Atalaya de la calzada (Liurnia)",
+    "Hallowhorn Grounds (South)": "Terreno Cornosacro (sur)",
+    "Caelid Colosseum": "Coliseo de Caelid",
+    "Limgrave Colosseum": "Coliseo de Necrolimbo",
 }
 
 
