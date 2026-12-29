@@ -55,30 +55,58 @@ function pintarBuild(build) {
     repertorio.append(crear("div", "filo"), crear("h2", "", `Todo el repertorio de ítems de ${build.n}`));
 
     const vista = crear("div");
-    vista.append(titular(build.n, build.frase), recomendada,
+    vista.append(crear("p", "frase", build.frase), recomendada,
         repertorio,
         ...partes);
     return vista;
+}
+
+/* El selector: un botón grande con la build puesta, que despliega la lista de todas */
+function armaDe(build) {
+    const img = imagen(SECCIONES.armas.fichas.find(f => f.id === build.montada.derecha[0]));
+    if (img.alt) img.alt = ""; // el nombre de la build ya va al lado
+    return img;
+}
+
+function desplegar(abierto) {
+    const [actual, opciones] = vistas.menu.children;
+    opciones.hidden = !abierto;
+    actual.setAttribute("aria-expanded", abierto);
+    actual.lastChild.textContent = abierto ? "Cerrar" : "Cambiar";
+}
+
+function crearSelector() {
+    const menu = crear("div", "elegir");
+    const actual = crearBoton("actual", undefined, () => desplegar(opciones.hidden));
+    const opciones = crear("div", "opciones");
+    opciones.id = "opciones";
+    opciones.setAttribute("role", "group");
+    opciones.setAttribute("aria-label", "Tipo de build");
+    actual.setAttribute("aria-controls", opciones.id);
+    opciones.append(...builds.builds.map(b => {
+        const boton = crearBoton("opcion", undefined, () => {
+            desplegar(false);
+            elegirBuild(b.id);
+        });
+        boton.dataset.id = b.id;
+        boton.append(armaDe(b), crear("span", "", b.n));
+        return boton;
+    }));
+    menu.append(actual, opciones);
+    return menu;
 }
 
 function mostrarBuilds(id) {
     const build = builds.builds.find(b => b.id === id) ?? builds.builds.find(b => b.id === elegida);
     elegida = build.id;
 
-    if (!vistas.menu) {
-        vistas.menu = crear("div", "elegir");
-        vistas.menu.setAttribute("role", "group");
-        vistas.menu.setAttribute("aria-label", "Tipo de build");
-        vistas.menu.append(...builds.builds.map(b => {
-            const boton = crearBoton("categoria", b.n, () => elegirBuild(b.id));
-            boton.dataset.id = b.id;
-            return boton;
-        }));
-    }
-    for (const boton of vistas.menu.children) {
-        boton.classList.toggle("activa", boton.dataset.id === elegida);
-        boton.setAttribute("aria-pressed", boton.dataset.id === elegida);
-    }
+    vistas.menu ??= crearSelector();
+    const [actual, opciones] = vistas.menu.children;
+    const nombre = crear("span");
+    nombre.append(crear("small", "", "Build"), crear("strong", "", build.n));
+    actual.replaceChildren(armaDe(build), nombre, crear("em"));
+    for (const boton of opciones.children) boton.setAttribute("aria-pressed", boton.dataset.id === elegida);
+    desplegar(false);
 
     vistas[elegida] ??= pintarBuild(build);
     $("zona").replaceChildren(vistas.menu, vistas[elegida]);

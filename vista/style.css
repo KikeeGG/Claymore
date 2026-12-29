@@ -23,6 +23,7 @@
 html { background: var(--noche); touch-action: pan-x pan-y; }
 body {
     min-height: 100dvh;
+    display: flex; flex-direction: column;
     overflow-x: hidden;
     color: var(--pergamino);
     font-family: "Garamond", Garamond, Georgia, serif;
@@ -36,7 +37,7 @@ body::before {
     background: radial-gradient(ellipse 110% 55% at 50% -8%, rgba(207, 164, 72, 0.22), transparent 70%);
 }
 button, input { font: inherit; color: inherit; font-variant-numeric: inherit; }
-.descripcion, .nota, .via, .titular p, .explica, .linea > span, .objeto span, .sitio > span, .via-donde, .copia span,
+.descripcion, .nota, .via, .frase, .explica, .linea > span, .objeto span, .sitio > span, .via-donde, .copia span,
 .tabla thead th, .tabla tbody th, .fila dt, .fila label, .contador { font-family: var(--texto); }
 .fila dt, .fila label { font-size: 16px; }
 button { cursor: pointer; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
@@ -47,9 +48,8 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
     opacity: 0.1; filter: blur(40px);
 }
 .app {
-    width: min(100%, 560px); margin: 0 auto;
-    /* abajo queda sitio para la barra */
-    padding: calc(14px + env(safe-area-inset-top)) 18px calc(96px + var(--pie));
+    width: min(100%, 560px); margin: 0 auto; flex: 1 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 18px 0;
 }
 
 /* ---------- Cabecera, pestañas y buscador ---------- */
@@ -209,7 +209,7 @@ button:focus-visible { outline: 2px solid var(--oro); outline-offset: -2px; }
 .copias h3 { margin-top: 18px; font-size: 19px; font-weight: 600; line-height: 1.4; color: var(--oro); }
 .copia {
     display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 4px; text-align: left;
-    border-bottom: 1px solid var(--raya); scroll-margin: calc(env(safe-area-inset-top) + clamp(230px, 40vh, 340px) + 12px) 0 calc(72px + var(--pie));
+    border-bottom: 1px solid var(--raya); scroll-margin: calc(env(safe-area-inset-top) + clamp(230px, 40vh, 340px) + 12px) 0 calc(90px + env(safe-area-inset-bottom));
 }
 .copia b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
 button.copia b { border: 1.5px solid var(--oro); border-radius: 50%; }
@@ -228,19 +228,18 @@ button.copia b { border: 1.5px solid var(--oro); border-radius: 50%; }
 
 .descripcion { white-space: pre-line; line-height: 1.6; margin-top: 8px; font-size: 19px; }
 .nota { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ceniza); }
-/* La dedicatoria va anclada abajo del todo; la barra se apoya encima */
-:root { --pie: calc(26px + env(safe-area-inset-bottom)); }
+/* La dedicatoria cierra la página: al final del todo y, si hay poco, pegada abajo. El hueco es para la barra */
 footer {
-    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: var(--pie);
-    background: var(--noche); text-align: center; line-height: 26px; font-size: 15px; font-style: italic; color: var(--ceniza);
+    padding: 34px 18px calc(84px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 15px; font-style: italic; color: var(--ceniza);
 }
 
 /* ---------- Barra de abajo: Objetos, Builds y Objetos clave ---------- */
 
 .barra {
-    position: fixed; z-index: 10; left: 0; right: 0; bottom: var(--pie);
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
     display: grid;
-    padding: 0 max(0px, calc(50% - 280px));
+    padding: 0 max(0px, calc(50% - 280px)) env(safe-area-inset-bottom);
     border-top: 1px solid var(--linea); background: var(--noche);
 }
 .parte { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; font-size: 15px; color: var(--ceniza); }
@@ -254,13 +253,20 @@ footer {
 
 /* ---------- Builds ---------- */
 
-.elegir { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; padding-top: 4px; }
-.elegir .categoria { flex: 1 0 auto; border-color: var(--linea); }
-.elegir .categoria.activa { border-color: var(--oro); background: rgba(207, 174, 102, 0.22); }
+.elegir { padding-top: 8px; }
+.actual { width: 100%; display: flex; align-items: center; gap: clamp(8px, 3vw, 14px); padding: 8px clamp(8px, 3vw, 14px) 8px 8px; text-align: left; border: 2px solid var(--oro); background: rgba(207, 174, 102, 0.16); }
+.actual img, .actual .sin-imagen { width: clamp(40px, 15vw, 70px); height: 70px; flex: none; object-fit: contain; }
+.actual span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.actual small { font-size: 15px; color: var(--ceniza); }
+.actual strong { font-weight: 400; font-size: clamp(21px, 6.8vw, 30px); line-height: 1.1; }
+.actual em { flex: none; font-style: normal; font-weight: 600; font-size: clamp(16px, 4.6vw, 18px); padding: 9px clamp(10px, 3.5vw, 14px); border-radius: 30px; color: var(--noche); background: var(--oro); }
+.opciones { border: 1px solid var(--linea); border-top: 0; background: #15130e; }
+.opcion { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 16px; padding: 2px 14px; border-bottom: 1px solid var(--raya); font-size: 23px; text-align: left; }
+.opcion img, .opcion .sin-imagen { width: 44px; height: 44px; flex: none; object-fit: contain; }
+.opcion[aria-pressed="true"] { background: rgba(207, 174, 102, 0.24); }
+.opcion[aria-pressed="true"]::after { content: "✓"; margin-left: auto; font-size: 24px; color: var(--oro); }
 
-.titular { text-align: center; margin-top: 22px; }
-.titular h1 { font-weight: 400; font-size: 31px; line-height: 1.1; }
-.titular p { font-size: 17px; color: var(--ceniza); line-height: 1.55; }
+.frase { margin-top: 18px; text-align: center; font-size: 17px; color: var(--ceniza); line-height: 1.55; }
 
 
 .linea {

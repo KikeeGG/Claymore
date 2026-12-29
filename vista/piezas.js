@@ -100,9 +100,3 @@ function cuadricula(seccion, lista) {
     }));
     return rejilla;
 }
-
-function titular(titulo, frase) {
-    const hero = crear("div", "titular");
-    hero.append(crear("h1", "", titulo), crear("div", "filo"), crear("p", "", frase));
-    return hero;
-}

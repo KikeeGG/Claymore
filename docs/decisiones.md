@@ -3,7 +3,7 @@
 ## Cómo trabajar
 - Cambios pequeños: probar solo lo que se toca. La batería completa, para cambios grandes (Kike: "tardas un montón").
 - Publicar es hacer push a main (GitHub Pages: https://kikeegg.github.io/Claymore/).
-- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=24 y claymore-estatico-v26). Más sencillo: subir a la vez el ?v= de todos los .js.
+- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=25 y claymore-estatico-v27). Más sencillo: subir a la vez el ?v= de todos los .js.
 
 ## Estructura
 - Referencia de estilo y estructura: KikeeGG/Ultraball.
@@ -30,9 +30,11 @@
 - Lágrimas: quinta pestaña de Objetos. Nada de apartado propio del vial ni de "tu mezcla".
 - En Builds no hay atajos a cada lista ni la nota "Toca un objeto...".
 - En cada build, las listas empiezan con el título "Todo el repertorio de ítems de ..." para que se vea que la recomendada ha terminado.
+- El tipo de build se elige con un botón grande (arma, nombre y "Cambiar") que despliega la lista; Kike lo eligió entre cuatro diseños. Debajo va solo la definición de la build, sin repetir el nombre.
 - En Builds no sale lo de las afinidades (hojas de afilar y armas que las admiten): pidió quitarlo. Las hojas siguen en Objetos clave.
 - Sin la nota "No salen las cosas que solo protegen..." al final de cada build. Kike va quitando textos explicativos: no añadir frases de ayuda que no pida.
-- "Para mi papá, de Kike" va anclado abajo del todo de la pantalla, bajo la barra, no al final del contenido.
+- "Para mi papá, de Kike" va al final del body: al final del scroll y, en páginas con poco contenido, pegado abajo (justo encima de la barra). No fijo en pantalla ni metido entre las pestañas.
+  Antes se probó fijo bajo la barra y no era eso.
 - Tocar CLAYMORE, en cualquier pantalla, deja la parte en la que se está (Objetos, Builds u Objetos clave) como recién abierta. La flecha de volver es un botón dorado y grande: pidió que destacara más.
 - La ficha de un objeto va sin pestañas ni buscador, y el mapa sin la frase "La marca señala el lugar...".
 - La página no se amplía con los dedos, solo el mapa. Splash con el emblema de Elden Ring; icono y cabecera con la Claymore de Dark Souls.
