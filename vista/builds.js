@@ -71,9 +71,13 @@ function pintarBuild(build) {
         partes.push(apartado(titulo, ...lista.map(f => linea(f, build[grupo][f.id]))));
     }
 
+    /* Aquí termina la build recomendada: el título lo deja claro */
+    const repertorio = crear("div", "repertorio");
+    repertorio.append(crear("div", "filo"), crear("h2", "", `Todo el repertorio de ítems de ${build.n}`));
+
     const vista = crear("div");
     vista.append(titular(build.n, build.frase), recomendada,
-        crear("p", "explica resto", "Y aquí abajo, todo lo que mejora esta build, por si quieres cambiar algo."),
+        repertorio,
         ...partes,
         crear("p", "nota final", "No salen las cosas que solo protegen de este daño o estado."));
     return vista;

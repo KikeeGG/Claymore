@@ -256,7 +256,8 @@ footer { margin-top: 34px; text-align: center; font-size: 15px; font-style: ital
 .plegado h3 { margin: 20px 0 10px; font-size: 18px; font-weight: 600; }
 .bloque .rejilla { margin-top: 10px; }
 .montada h3 { margin: 22px 0 4px; font-size: 19px; font-weight: 600; }
-.resto { margin-top: 30px; text-align: center; color: var(--ceniza); }
+.repertorio { margin-top: 44px; text-align: center; }
+.repertorio h2 { font-size: 25px; font-weight: 600; line-height: 1.3; letter-spacing: 0.05em; text-transform: uppercase; text-wrap: balance; color: var(--oro); }
 /* En una build las casillas tienen su altura real: así al volver se cae en el mismo sitio */
 #zona .objeto { content-visibility: visible; }
 .sin-mejora { margin-top: 16px; text-align: center; }

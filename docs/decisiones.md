@@ -3,7 +3,7 @@
 ## Cómo trabajar
 - Cambios pequeños: probar solo lo que se toca. La batería completa, para cambios grandes (Kike: "tardas un montón").
 - Publicar es hacer push a main (GitHub Pages: https://kikeegg.github.io/Claymore/).
-- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=18 y claymore-estatico-v20). Más sencillo: subir a la vez el ?v= de todos los .js.
+- Al tocar código o estilos, subir su ?v= en index.html y service-worker.js, y el número de claymore-estatico (ahora ?v=19 y claymore-estatico-v21). Más sencillo: subir a la vez el ?v= de todos los .js.
 
 ## Estructura
 - Referencia de estilo y estructura: KikeeGG/Ultraball.
@@ -29,6 +29,7 @@
 - Objetos clave: sección propia; le gusta como está. Lista a mano en generar-claves.py; dónde está cada vendedor, en DONDE_ESTA de generar-lugares.py.
 - Lágrimas: quinta pestaña de Objetos. Nada de apartado propio del vial ni de "tu mezcla".
 - En Builds no hay atajos a cada lista ni la nota "Toca un objeto...".
+- En cada build, las listas empiezan con el título "Todo el repertorio de ítems de ..." para que se vea que la recomendada ha terminado.
 - La ficha de un objeto va sin pestañas ni buscador, y el mapa sin la frase "La marca señala el lugar...".
 - La página no se amplía con los dedos, solo el mapa. Splash con el emblema de Elden Ring; icono y cabecera con la Claymore de Dark Souls.
 - Si algo lo suelta un enemigo, el encabezado dice cuál (nombres y correcciones en herramientas/enemigos.json).
